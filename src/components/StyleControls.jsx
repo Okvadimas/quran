@@ -111,10 +111,14 @@ export default function StyleControls({
   defaultVerseLatin = '',
   translationTextColor = null,
   setTranslationTextColor,
+  showArabic = true,
+  setShowArabic,
   showTransliteration = true,
   setShowTransliteration,
   latinFontSize = 14,
   setLatinFontSize,
+  verticalOffset = 0,
+  setVerticalOffset,
 }) {
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
 
@@ -153,6 +157,98 @@ export default function StyleControls({
         </div>
       </div>
 
+      {/* 1b. Quick Element Toggles */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2.5">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-800">
+            Tampilan Elemen
+          </h3>
+          <span className="text-[11px] text-slate-400">
+            1-klik tampil / sembunyikan
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => setShowArabic && setShowArabic(!showArabic)}
+            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs transition-all cursor-pointer ${
+              showArabic
+                ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-semibold ring-2 ring-emerald-500/20 shadow-xs'
+                : 'border-slate-200 bg-slate-50/60 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${showArabic ? 'bg-emerald-600' : 'bg-slate-300'}`} />
+            <span>Teks Arab</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowTransliteration && setShowTransliteration(!showTransliteration)}
+            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs transition-all cursor-pointer ${
+              showTransliteration
+                ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-semibold ring-2 ring-emerald-500/20 shadow-xs'
+                : 'border-slate-200 bg-slate-50/60 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${showTransliteration ? 'bg-emerald-600' : 'bg-slate-300'}`} />
+            <span>Latin</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowTranslation && setShowTranslation(!showTranslation)}
+            className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs transition-all cursor-pointer ${
+              showTranslation
+                ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-semibold ring-2 ring-emerald-500/20 shadow-xs'
+                : 'border-slate-200 bg-slate-50/60 text-slate-500 hover:bg-slate-100 hover:text-slate-700'
+            }`}
+          >
+            <span className={`w-2 h-2 rounded-full ${showTranslation ? 'bg-emerald-600' : 'bg-slate-300'}`} />
+            <span>Terjemahan</span>
+          </button>
+        </div>
+
+        {/* Posisi Vertikal Slider */}
+        <div className="pt-3 border-t border-slate-100 space-y-1.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold text-slate-700">Posisi Vertikal</span>
+            <div className="flex items-center gap-2">
+              {verticalOffset !== 0 && (
+                <button
+                  type="button"
+                  onClick={() => setVerticalOffset && setVerticalOffset(0)}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+                  title="Kembalikan ke tengah (0)"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  <span>Reset</span>
+                </button>
+              )}
+              <span className="font-mono text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200/60 min-w-[54px] text-center">
+                {verticalOffset > 0 ? `+${verticalOffset}px` : `${verticalOffset}px`}
+              </span>
+            </div>
+          </div>
+
+          <input
+            type="range"
+            min="-200"
+            max="200"
+            step="1"
+            value={verticalOffset}
+            onChange={(e) => setVerticalOffset && setVerticalOffset(Number(e.target.value))}
+            className="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+          />
+
+          <div className="flex items-center justify-between text-[10px] text-slate-400">
+            <span>Atas (-200)</span>
+            <span>Tengah (0)</span>
+            <span>Bawah (+200)</span>
+          </div>
+        </div>
+      </div>
+
       {/* 2. Advanced Design Settings Accordion */}
       <div className="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden transition-all">
         <button
@@ -181,68 +277,91 @@ export default function StyleControls({
 
         {isAdvancedOpen && (
           <div className="p-4 sm:p-5 border-t border-slate-200/80 space-y-6 bg-white animate-in fade-in duration-200">
-            {/* Arabic Font */}
-            <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-2.5">
-                Arabic Font Style
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                {FONT_OPTIONS.map((f) => {
-                  const isSelected = fontFamily === f.id;
-                  return (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setFontFamily(f.id)}
-                      className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
-                        isSelected
-                          ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-bold ring-2 ring-emerald-500/20'
-                          : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-slate-100'
-                      }`}
-                    >
-                      <span className="text-xs block font-sans mb-1">{f.name}</span>
-                      <span className={`${f.fontClass} text-lg block leading-relaxed`} dir="rtl">
-                        القرآن
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Sizes & Spacing */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
-                  <span>Arabic Font Size</span>
-                  <span className="font-mono text-emerald-700 font-bold">{arabicFontSize}px</span>
+            {/* Teks Arab Toggle + Font & Size Controls */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-semibold text-slate-700 block">Teks Arab (Ayat Al-Qur'an)</span>
+                  <span className="text-[10px] text-slate-400">Tampilkan lafadz ayat Arab pada kanvas</span>
                 </div>
-                <input
-                  type="range"
-                  min="20"
-                  max="64"
-                  step="1"
-                  value={arabicFontSize}
-                  onChange={(e) => setArabicFontSize(Number(e.target.value))}
-                  className="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
-                />
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={showArabic}
+                    onChange={(e) => setShowArabic && setShowArabic(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
               </div>
 
-              <div>
-                <div className="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
-                  <span>Line Height</span>
-                  <span className="font-mono text-emerald-700 font-bold">{arabicLineHeight}</span>
+              {showArabic && (
+                <div className="space-y-4">
+                  {/* Arabic Font */}
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-2.5">
+                      Arabic Font Style
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {FONT_OPTIONS.map((f) => {
+                        const isSelected = fontFamily === f.id;
+                        return (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setFontFamily(f.id)}
+                            className={`p-3 rounded-xl border text-center transition-all cursor-pointer ${
+                              isSelected
+                                ? 'border-emerald-600 bg-emerald-50/80 text-emerald-950 font-bold ring-2 ring-emerald-500/20'
+                                : 'border-slate-200 bg-slate-50/60 text-slate-700 hover:bg-slate-100'
+                            }`}
+                          >
+                            <span className="text-xs block font-sans mb-1">{f.name}</span>
+                            <span className={`${f.fontClass} text-lg block leading-relaxed`} dir="rtl">
+                              القرآن
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Sizes & Spacing */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <div className="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
+                        <span>Arabic Font Size</span>
+                        <span className="font-mono text-emerald-700 font-bold">{arabicFontSize}px</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="20"
+                        max="64"
+                        step="1"
+                        value={arabicFontSize}
+                        onChange={(e) => setArabicFontSize(Number(e.target.value))}
+                        className="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                      />
+                    </div>
+
+                    <div>
+                      <div className="flex justify-between text-xs font-medium text-slate-600 mb-1.5">
+                        <span>Line Height</span>
+                        <span className="font-mono text-emerald-700 font-bold">{arabicLineHeight}</span>
+                      </div>
+                      <input
+                        type="range"
+                        min="1.6"
+                        max="3.0"
+                        step="0.1"
+                        value={arabicLineHeight}
+                        onChange={(e) => setArabicLineHeight(Number(e.target.value))}
+                        className="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <input
-                  type="range"
-                  min="1.6"
-                  max="3.0"
-                  step="0.1"
-                  value={arabicLineHeight}
-                  onChange={(e) => setArabicLineHeight(Number(e.target.value))}
-                  className="w-full accent-emerald-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
-                />
-              </div>
+              )}
             </div>
 
             {/* Colors */}

@@ -73,6 +73,7 @@ export default function VerseChunker({
   arabicFontSize = 32,
   arabicLineHeight = 2.2,
   aspectRatio = '16:9',
+  showArabic = true,
   showTranslation = true,
   showTransliteration = true,
   latinFontSize = 14,
@@ -86,6 +87,7 @@ export default function VerseChunker({
   showBismillah = false,
   showAyahNumber = true,
   textAlign = 'center',
+  verticalOffset = 0,
 }) {
   const [downloadingZip, setDownloadingZip] = useState(false);
   const [zipProgress, setZipProgress] = useState({ text: '', percent: 0 });
@@ -1092,16 +1094,6 @@ export default function VerseChunker({
               aspectRatio === 'auto' ? 'py-8 px-8 sm:px-10' : 'p-10 sm:p-12'
             } rounded-xl select-none`}
           >
-            {/* Subtle Corner Accents */}
-            {!isTransparent && aspectRatio !== 'auto' && (
-              <>
-                <div className="absolute top-4 left-4 text-xs opacity-20 pointer-events-none" style={{ color: textColor }}>❖</div>
-                <div className="absolute top-4 right-4 text-xs opacity-20 pointer-events-none" style={{ color: textColor }}>❖</div>
-                <div className="absolute bottom-4 left-4 text-xs opacity-20 pointer-events-none" style={{ color: textColor }}>❖</div>
-                <div className="absolute bottom-4 right-4 text-xs opacity-20 pointer-events-none" style={{ color: textColor }}>❖</div>
-              </>
-            )}
-
             {/* Top Header / Bismillah */}
             {showBismillah && (
               <div className="w-full flex flex-col items-center text-center pt-1 mb-2">
@@ -1129,86 +1121,67 @@ export default function VerseChunker({
               </div>
             )}
 
-            {/* Center Arabic Text with Stable Anchor */}
-            <div className="w-full my-auto py-2 grid grid-rows-[1fr_auto_1fr] items-center">
-              {/* Row 1: Top spacing balance */}
-              <div className="w-full min-h-[10px]"></div>
+            {/* Center Content */}
+            {(() => {
+              const hasChunkLatin =
+                showTransliteration && Boolean((exportingChunk.customLatin || '').trim());
+              const hasChunkTranslation =
+                showTranslation && Boolean((exportingChunk.customTranslation || '').trim());
 
-              {/* Row 2: Arabic Text (Anchored Center) */}
-              <div className="w-full flex items-center justify-center py-1">
-                <p
-                  dir="rtl"
+              const chunkLatinBlock = hasChunkLatin && (
+                <div
+                  className="w-full max-w-4xl text-center select-none px-4"
                   style={{
-                    fontFamily: getFontFamilyName(fontFamily),
-                    fontSize: `${arabicFontSize}px`,
-                    lineHeight: arabicLineHeight,
-                    textAlign: textAlign,
-                    filter: textColor?.toLowerCase() === '#fdf6e6'
-                      ? 'drop-shadow(0 0 2.5px rgba(255, 240, 195, 0.35)) drop-shadow(0 0 6px rgba(230, 165, 55, 0.12))'
-                      : undefined,
+                    marginTop: showArabic ? '8px' : '0px',
+                    marginBottom: '0px',
                   }}
-                  className="w-full tracking-wide select-none"
                 >
-                  <span
-                    style={
-                      textColor?.toLowerCase() === '#fdf6e6'
-                        ? {
-                            backgroundImage: 'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
-                            WebkitBackgroundImage: 'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
-                            WebkitBackgroundClip: 'text',
-                            backgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            color: '#FFFDF2',
-                          }
-                        : {
-                            color: textColor,
-                          }
-                    }
+                  <p
+                    style={{
+                      fontFamily: "'Outfit', sans-serif",
+                      fontSize: `${latinFontSize}px`,
+                      color: translationTextColor || textColor,
+                      opacity: 0.85,
+                      letterSpacing: '0.02em',
+                      fontStyle: 'italic',
+                      lineHeight: 1.4,
+                      textAlign: textAlign,
+                    }}
                   >
-                    {exportingChunk.arabicText}
-                  </span>
-                  {showAyahNumber && selectedAyah && exportingChunk.endIndex === words.length - 1 && (
-                    <AyahMarker
-                      number={selectedAyah}
-                      size={Math.max(28, Math.round(arabicFontSize * 1.15))}
-                      color={textColor}
-                    />
-                  )}
-                </p>
-              </div>
+                    {exportingChunk.customLatin}
+                  </p>
+                </div>
+              );
 
-              {/* Row 3: Transliteration & Translation in Chunk Export (Top-aligned, flows downward) */}
-              <div className="w-full flex flex-col items-center justify-start self-start">
-                {/* Latin Transliteration in Chunk Export */}
-                {showTransliteration && (exportingChunk.customLatin || '').trim() !== '' && (
-                  <div className="w-full max-w-4xl text-center select-none mt-2 mb-1 px-4">
-                    <p
-                      style={{
-                        fontFamily: "'Outfit', sans-serif",
-                        fontSize: `${latinFontSize}px`,
-                        color: translationTextColor || textColor,
-                        opacity: 0.85,
-                        letterSpacing: '0.02em',
-                        fontStyle: 'italic',
-                        lineHeight: 1.4,
-                        textAlign: textAlign,
-                      }}
-                    >
-                      {exportingChunk.customLatin}
-                    </p>
-                  </div>
-                )}
-
-                {/* Translation in Chunk Export */}
-                {showTranslation && (exportingChunk.customTranslation || '').trim() !== '' && (() => {
+              const chunkTranslationBlock =
+                hasChunkTranslation &&
+                (() => {
                   const effectiveColor = translationTextColor || textColor;
-                  const isGradient = typeof effectiveColor === 'string' && effectiveColor.includes('gradient');
+                  const isGradient =
+                    typeof effectiveColor === 'string' && effectiveColor.includes('gradient');
+                  const showDivider = showArabic || hasChunkLatin;
+                  const arabicBottomSlack =
+                    showArabic && !hasChunkLatin
+                      ? Math.max(0, (arabicLineHeight - 1.4) * arabicFontSize * 0.45)
+                      : 0;
+                  const dividerMarginTop = hasChunkLatin
+                    ? 14
+                    : Math.max(2, Math.round(20 - arabicBottomSlack));
+                  const dividerMarginBottom = hasChunkLatin ? 14 : 20;
+
                   return (
-                    <div className="w-full flex flex-col items-center mt-4 pt-2">
-                      <div
-                        className="w-16 h-px mb-4 opacity-30"
-                        style={{ background: effectiveColor }}
-                      ></div>
+                    <div className="w-full flex flex-col items-center">
+                      {showDivider && (
+                        <div
+                          className="w-16 opacity-30"
+                          style={{
+                            background: effectiveColor,
+                            height: '1.5px',
+                            marginTop: `${dividerMarginTop}px`,
+                            marginBottom: `${dividerMarginBottom}px`,
+                          }}
+                        ></div>
+                      )}
                       <p
                         style={{
                           fontFamily: getTranslationFontName(),
@@ -1231,18 +1204,98 @@ export default function VerseChunker({
                         }}
                         className="max-w-5xl w-full font-normal leading-relaxed opacity-90 select-none px-4"
                       >
-                      {showTranslationAyahNumber && selectedAyah && (exportingChunk.partIndex === 1 || exportingChunk.startIndex === 0) && !/^\s*[\(\[]\s*\d+\s*[\)\]]/.test(exportingChunk.customTranslation) && (
-                        <span className="font-semibold mr-2 opacity-95">
-                          ( {selectedAyah} )
-                        </span>
-                      )}
-                      {exportingChunk.customTranslation}
-                    </p>
+                        {showTranslationAyahNumber &&
+                          selectedAyah &&
+                          (exportingChunk.partIndex === 1 || exportingChunk.startIndex === 0) &&
+                          !/^\s*[\(\[]\s*\d+\s*[\)\]]/.test(exportingChunk.customTranslation) && (
+                            <span className="font-semibold mr-2 opacity-95">
+                              ( {selectedAyah} )
+                            </span>
+                          )}
+                        {exportingChunk.customTranslation}
+                      </p>
+                    </div>
+                  );
+                })();
+
+              const chunkVerticalStyle = verticalOffset
+                ? { transform: `translateY(${verticalOffset}px)` }
+                : undefined;
+
+              if (!showArabic) {
+                return (
+                  <div
+                    style={chunkVerticalStyle}
+                    className="w-full my-auto py-2 flex flex-col items-center justify-center"
+                  >
+                    {chunkLatinBlock}
+                    {chunkTranslationBlock}
                   </div>
                 );
-              })()}
-              </div>
-            </div>
+              }
+
+              return (
+                <div
+                  style={chunkVerticalStyle}
+                  className="w-full my-auto py-2 grid grid-rows-[1fr_auto_1fr] items-center"
+                >
+                  {/* Row 1: Top spacing balance */}
+                  <div className="w-full min-h-[10px]"></div>
+
+                  {/* Row 2: Arabic Text (Anchored Center) */}
+                  <div className="w-full flex items-center justify-center pt-1 pb-0">
+                    <p
+                      dir="rtl"
+                      style={{
+                        fontFamily: getFontFamilyName(fontFamily),
+                        fontSize: `${arabicFontSize}px`,
+                        lineHeight: arabicLineHeight,
+                        textAlign: textAlign,
+                        filter:
+                          textColor?.toLowerCase() === '#fdf6e6'
+                            ? 'drop-shadow(0 0 2.5px rgba(255, 240, 195, 0.35)) drop-shadow(0 0 6px rgba(230, 165, 55, 0.12))'
+                            : undefined,
+                      }}
+                      className="w-full tracking-wide select-none"
+                    >
+                      <span
+                        style={
+                          textColor?.toLowerCase() === '#fdf6e6'
+                            ? {
+                                backgroundImage:
+                                  'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
+                                WebkitBackgroundImage:
+                                  'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
+                                WebkitBackgroundClip: 'text',
+                                backgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                color: '#FFFDF2',
+                              }
+                            : {
+                                color: textColor,
+                              }
+                        }
+                      >
+                        {exportingChunk.arabicText}
+                      </span>
+                      {showAyahNumber && selectedAyah && exportingChunk.endIndex === words.length - 1 && (
+                        <AyahMarker
+                          number={selectedAyah}
+                          size={Math.max(28, Math.round(arabicFontSize * 1.15))}
+                          color={textColor}
+                        />
+                      )}
+                    </p>
+                  </div>
+
+                  {/* Row 3: Transliteration & Translation in Chunk Export (Top-aligned, flows downward) */}
+                  <div className="w-full flex flex-col items-center justify-start self-start">
+                    {chunkLatinBlock}
+                    {chunkTranslationBlock}
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Bottom Reference Badge */}
             {showReference && (

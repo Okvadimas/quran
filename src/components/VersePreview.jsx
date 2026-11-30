@@ -14,6 +14,7 @@ const VersePreview = forwardRef(function VersePreview(
     isTransparent,
     bgColor,
     textColor,
+    showArabic = true,
     showTranslation,
     showTransliteration = true,
     latinFontSize = 14,
@@ -48,6 +49,7 @@ const VersePreview = forwardRef(function VersePreview(
     onUpdateCustomVerseLatin,
     defaultVerseLatin = '',
     translationTextColor = null,
+    verticalOffset = 0,
   },
   ref
 ) {
@@ -895,60 +897,6 @@ const VersePreview = forwardRef(function VersePreview(
                 : 'w-full rounded-xl'
             } transition-all select-none`}
           >
-          {/* Subtle Corner Accents */}
-          {!isTransparent && (
-            <>
-              <div
-                className="absolute select-none pointer-events-none"
-                style={{
-                  color: textColor,
-                  top: `${Math.round(18 * scaleFactor)}px`,
-                  left: `${Math.round(18 * scaleFactor)}px`,
-                  fontSize: `${Math.round(13 * scaleFactor)}px`,
-                  opacity: 0.2,
-                }}
-              >
-                ❖
-              </div>
-              <div
-                className="absolute select-none pointer-events-none"
-                style={{
-                  color: textColor,
-                  top: `${Math.round(18 * scaleFactor)}px`,
-                  right: `${Math.round(18 * scaleFactor)}px`,
-                  fontSize: `${Math.round(13 * scaleFactor)}px`,
-                  opacity: 0.2,
-                }}
-              >
-                ❖
-              </div>
-              <div
-                className="absolute select-none pointer-events-none"
-                style={{
-                  color: textColor,
-                  bottom: `${Math.round(18 * scaleFactor)}px`,
-                  left: `${Math.round(18 * scaleFactor)}px`,
-                  fontSize: `${Math.round(13 * scaleFactor)}px`,
-                  opacity: 0.2,
-                }}
-              >
-                ❖
-              </div>
-              <div
-                className="absolute select-none pointer-events-none"
-                style={{
-                  color: textColor,
-                  bottom: `${Math.round(18 * scaleFactor)}px`,
-                  right: `${Math.round(18 * scaleFactor)}px`,
-                  fontSize: `${Math.round(13 * scaleFactor)}px`,
-                  opacity: 0.2,
-                }}
-              >
-                ❖
-              </div>
-            </>
-          )}
-
           {/* Top Header / Bismillah */}
           {showBismillah && (
             <div className="w-full flex flex-col items-center text-center pt-1 mb-2">
@@ -977,116 +925,78 @@ const VersePreview = forwardRef(function VersePreview(
             </div>
           )}
 
-          {/* Center Verse Content with Stable Arabic Anchor */}
-          <div className="w-full my-auto py-2 grid grid-rows-[1fr_auto_1fr] items-center">
-            {/* Row 1: Top spacing balance */}
-            <div className="w-full min-h-[10px]"></div>
+          {/* Center Verse Content */}
+          {(() => {
+            const hasLatin =
+              !loading &&
+              !error &&
+              showTransliteration &&
+              Boolean(displayedLatinText && displayedLatinText.trim() !== '');
+            const hasTranslation =
+              !loading &&
+              !error &&
+              showTranslation &&
+              Boolean(currentTranslation && currentTranslation.trim() !== '');
 
-            {/* Row 2: Arabic Text (Anchored Center - strictly stable) */}
-            <div className="w-full flex items-center justify-center py-1">
-              {loading ? (
-                <div className="flex flex-col items-center gap-3 py-12">
-                  <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
-                  <span className="text-xs font-medium text-slate-500">Loading Quran verse...</span>
-                </div>
-              ) : error ? (
-                <div className="text-center py-8 px-4 text-rose-600">
-                  <p className="font-semibold text-sm">Failed to load verse</p>
-                  <p className="text-xs opacity-80 mt-1">{error}</p>
-                </div>
-              ) : (
+            const latinBlock = hasLatin && (
+              <div
+                className="w-full max-w-[90%] text-center select-none"
+                style={{
+                  marginTop: showArabic ? `${Math.round(8 * scaleFactor)}px` : '0px',
+                  marginBottom: '0px',
+                }}
+              >
                 <p
-                  dir="rtl"
                   style={{
-                    fontFamily: getFontFamilyName(),
-                    fontSize: `${effectiveArabicFontSize}px`,
-                    lineHeight: arabicLineHeight,
+                    fontFamily: "'Outfit', sans-serif",
+                    fontSize: `${effectiveLatinFontSize}px`,
+                    color: translationTextColor || '#d4b187',
+                    opacity: 0.85,
+                    letterSpacing: '0.02em',
+                    fontStyle: 'italic',
+                    lineHeight: 1.4,
                     textAlign: textAlign,
-                    filter: textColor?.toLowerCase() === '#fdf6e6'
-                      ? 'drop-shadow(0 0 2.5px rgba(255, 240, 195, 0.35)) drop-shadow(0 0 6px rgba(230, 165, 55, 0.12))'
-                      : undefined,
                   }}
-                  className="w-full max-w-[94%] tracking-wide transition-all select-none"
+                  className="transition-all"
                 >
-                  <span
-                    style={
-                      textColor?.toLowerCase() === '#fdf6e6'
-                        ? {
-                            backgroundImage: 'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
-                            WebkitBackgroundImage: 'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
-                            WebkitBackgroundClip: 'text',
-                            backgroundClip: 'text',
-                            WebkitTextFillColor: 'transparent',
-                            color: '#FFFDF2',
-                          }
-                        : {
-                            color: textColor,
-                          }
-                    }
-                  >
-                    {displayedArabicText}
-                  </span>
-                  {shouldRenderAyahMarker && (
-                    <AyahMarker
-                      number={selectedAyah}
-                      size={Math.max(28, Math.round(effectiveArabicFontSize * 1.15))}
-                      color={textColor}
-                    />
-                  )}
+                  {displayedLatinText}
                 </p>
-              )}
-            </div>
+              </div>
+            );
 
-            {/* Row 3: Latin Transliteration & Translation (Top-aligned, grows downwards without pushing Arabic up) */}
-            <div className="w-full flex flex-col items-center justify-start self-start">
-              {/* Latin Transliteration (Right below Arabic, above the divider line) */}
-              {!loading && !error && showTransliteration && displayedLatinText && displayedLatinText.trim() !== '' && (
-                <div
-                  className="w-full max-w-[90%] text-center select-none"
-                  style={{
-                    marginTop: `${Math.round(8 * scaleFactor)}px`,
-                    marginBottom: `${Math.round(2 * scaleFactor)}px`,
-                  }}
-                >
-                  <p
-                    style={{
-                      fontFamily: "'Outfit', sans-serif",
-                      fontSize: `${effectiveLatinFontSize}px`,
-                      color: translationTextColor || '#d4b187',
-                      opacity: 0.85,
-                      letterSpacing: '0.02em',
-                      fontStyle: 'italic',
-                      lineHeight: 1.4,
-                      textAlign: textAlign,
-                    }}
-                    className="transition-all"
-                  >
-                    {displayedLatinText}
-                  </p>
-                </div>
-              )}
-
-              {/* Translation (with divider line) */}
-              {!loading && !error && showTranslation && currentTranslation && currentTranslation.trim() !== '' && (() => {
+            const translationBlock =
+              hasTranslation &&
+              (() => {
                 const effectiveTranslationColor = translationTextColor || textColor;
-                const isGradient = typeof effectiveTranslationColor === 'string' && effectiveTranslationColor.includes('gradient');
+                const isGradient =
+                  typeof effectiveTranslationColor === 'string' &&
+                  effectiveTranslationColor.includes('gradient');
+                const showDivider = showArabic || hasLatin;
+                const arabicBottomSlack =
+                  showArabic && !hasLatin
+                    ? Math.max(0, (arabicLineHeight - 1.4) * effectiveArabicFontSize * 0.45)
+                    : 0;
+                const dividerMarginTop = hasLatin
+                  ? Math.round(14 * scaleFactor)
+                  : Math.max(2, Math.round(20 * scaleFactor - arabicBottomSlack));
+                const dividerMarginBottom = hasLatin
+                  ? Math.round(14 * scaleFactor)
+                  : Math.round(20 * scaleFactor);
+
                 return (
-                  <div
-                    className="w-full flex flex-col items-center"
-                    style={{
-                      marginTop: showTransliteration && displayedLatinText ? `${Math.round(8 * scaleFactor)}px` : `${Math.round(18 * scaleFactor)}px`,
-                      paddingTop: `${Math.round(6 * scaleFactor)}px`,
-                    }}
-                  >
-                    <div
-                      className="opacity-30"
-                      style={{
-                        background: effectiveTranslationColor,
-                        width: `${Math.round(64 * scaleFactor)}px`,
-                        height: `${Math.max(1, Math.round(1.5 * scaleFactor))}px`,
-                        marginBottom: `${Math.round(14 * scaleFactor)}px`,
-                      }}
-                    ></div>
+                  <div className="w-full flex flex-col items-center">
+                    {showDivider && (
+                      <div
+                        className="opacity-30"
+                        style={{
+                          background: effectiveTranslationColor,
+                          width: `${Math.round(64 * scaleFactor)}px`,
+                          height: `${Math.max(1, Math.round(1.5 * scaleFactor))}px`,
+                          marginTop: `${dividerMarginTop}px`,
+                          marginBottom: `${dividerMarginBottom}px`,
+                        }}
+                      ></div>
+                    )}
                     <p
                       style={{
                         fontFamily: getTranslationFontName(),
@@ -1110,18 +1020,109 @@ const VersePreview = forwardRef(function VersePreview(
                       }}
                       className="w-full max-w-[92%] font-normal leading-relaxed opacity-95 transition-all select-none"
                     >
-                      {shouldRenderTranslationAyahNumber && !/^\s*[\(\[]\s*\d+\s*[\)\]]/.test(currentTranslation) && (
-                        <span className="font-semibold mr-2 opacity-95">
-                          ( {mode === 'range' ? startAyah + currentSlideIndex : selectedAyah} )
-                        </span>
-                      )}
+                      {shouldRenderTranslationAyahNumber &&
+                        !/^\s*[\(\[]\s*\d+\s*[\)\]]/.test(currentTranslation) && (
+                          <span className="font-semibold mr-2 opacity-95">
+                            ( {mode === 'range' ? startAyah + currentSlideIndex : selectedAyah} )
+                          </span>
+                        )}
                       {currentTranslation}
                     </p>
                   </div>
                 );
-              })()}
-            </div>
-          </div>
+              })();
+
+            const verticalTransformStyle =
+              !loading && !error && verticalOffset
+                ? { transform: `translateY(${Math.round(verticalOffset * scaleFactor)}px)` }
+                : undefined;
+
+            if (!showArabic && !loading && !error) {
+              return (
+                <div
+                  style={verticalTransformStyle}
+                  className="w-full my-auto py-2 flex flex-col items-center justify-center transition-transform"
+                >
+                  {latinBlock}
+                  {translationBlock}
+                </div>
+              );
+            }
+
+            return (
+              <div
+                style={verticalTransformStyle}
+                className="w-full my-auto py-2 grid grid-rows-[1fr_auto_1fr] items-center transition-transform"
+              >
+                {/* Row 1: Top spacing balance */}
+                <div className="w-full min-h-[10px]"></div>
+
+                {/* Row 2: Arabic Text (Anchored Center - strictly stable) */}
+                <div className="w-full flex items-center justify-center pt-1 pb-0">
+                  {loading ? (
+                    <div className="flex flex-col items-center gap-3 py-12">
+                      <Loader2 className="w-7 h-7 animate-spin text-emerald-600" />
+                      <span className="text-xs font-medium text-slate-500">Loading Quran verse...</span>
+                    </div>
+                  ) : error ? (
+                    <div className="text-center py-8 px-4 text-rose-600">
+                      <p className="font-semibold text-sm">Failed to load verse</p>
+                      <p className="text-xs opacity-80 mt-1">{error}</p>
+                    </div>
+                  ) : (
+                    <p
+                      dir="rtl"
+                      style={{
+                        fontFamily: getFontFamilyName(),
+                        fontSize: `${effectiveArabicFontSize}px`,
+                        lineHeight: arabicLineHeight,
+                        textAlign: textAlign,
+                        filter:
+                          textColor?.toLowerCase() === '#fdf6e6'
+                            ? 'drop-shadow(0 0 2.5px rgba(255, 240, 195, 0.35)) drop-shadow(0 0 6px rgba(230, 165, 55, 0.12))'
+                            : undefined,
+                      }}
+                      className="w-full max-w-[94%] tracking-wide transition-all select-none"
+                    >
+                      <span
+                        style={
+                          textColor?.toLowerCase() === '#fdf6e6'
+                            ? {
+                                backgroundImage:
+                                  'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
+                                WebkitBackgroundImage:
+                                  'linear-gradient(180deg, #FFFFFF 0%, #FFFDF2 30%, #FCE6B5 75%, #F2BF5E 100%)',
+                                WebkitBackgroundClip: 'text',
+                                backgroundClip: 'text',
+                                WebkitTextFillColor: 'transparent',
+                                color: '#FFFDF2',
+                              }
+                            : {
+                                color: textColor,
+                              }
+                        }
+                      >
+                        {displayedArabicText}
+                      </span>
+                      {shouldRenderAyahMarker && (
+                        <AyahMarker
+                          number={selectedAyah}
+                          size={Math.max(28, Math.round(effectiveArabicFontSize * 1.15))}
+                          color={textColor}
+                        />
+                      )}
+                    </p>
+                  )}
+                </div>
+
+                {/* Row 3: Latin Transliteration & Translation (Top-aligned, grows downwards without pushing Arabic up) */}
+                <div className="w-full flex flex-col items-center justify-start self-start">
+                  {latinBlock}
+                  {translationBlock}
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Bottom Reference Badge */}
           {showReference && (

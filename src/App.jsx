@@ -37,6 +37,7 @@ export default function App() {
   const [textColor, setTextColor] = useState('#fdf6e6');
 
   // Translation (Default: Outfit geometric font, natural casing, Bronze Gold #d4b187 from cover subtitle)
+  const [showArabic, setShowArabic] = useState(true);
   const [showTranslation, setShowTranslation] = useState(true);
   const [showTransliteration, setShowTransliteration] = useState(true); // Latin Transliteration (Default ON)
   const [latinFontSize, setLatinFontSize] = useState(14);
@@ -51,9 +52,28 @@ export default function App() {
 
   // Layout: Default 16:9 Landscape, ornaments
   const [aspectRatio, setAspectRatio] = useState('16:9');
+  const [verticalOffset, setVerticalOffset] = useState(() => {
+    try {
+      const saved = localStorage.getItem('quran_vertical_offset');
+      if (saved === null) return 0;
+      const parsed = Number.parseInt(saved, 10);
+      if (Number.isNaN(parsed)) return 0;
+      return Math.max(-200, Math.min(200, parsed));
+    } catch {
+      return 0;
+    }
+  });
   const [showReference, setShowReference] = useState(false);
   const [showBismillah, setShowBismillah] = useState(false);
   const [showAyahNumber, setShowAyahNumber] = useState(true);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('quran_vertical_offset', String(verticalOffset));
+    } catch {
+      // ignore storage errors
+    }
+  }, [verticalOffset]);
 
   // Surah data & verses
   const [surahVerses, setSurahVerses] = useState([]);
@@ -391,10 +411,14 @@ export default function App() {
               defaultVerseLatin={defaultVerseLatin}
               translationTextColor={translationTextColor}
               setTranslationTextColor={setTranslationTextColor}
+              showArabic={showArabic}
+              setShowArabic={setShowArabic}
               showTransliteration={showTransliteration}
               setShowTransliteration={setShowTransliteration}
               latinFontSize={latinFontSize}
               setLatinFontSize={setLatinFontSize}
+              verticalOffset={verticalOffset}
+              setVerticalOffset={setVerticalOffset}
             />
 
             {/* 3. Export Toolbar */}
@@ -442,6 +466,7 @@ export default function App() {
               isTransparent={isTransparent}
               bgColor={bgColor}
               textColor={textColor}
+              showArabic={showArabic}
               showTranslation={showTranslation}
               showTransliteration={showTransliteration}
               latinFontSize={latinFontSize}
@@ -475,6 +500,7 @@ export default function App() {
               onUpdateCustomVerseLatin={handleUpdateCustomVerseLatin}
               defaultVerseLatin={defaultVerseLatin}
               translationTextColor={translationTextColor}
+              verticalOffset={verticalOffset}
             />
 
             {/* Recitation Splitter (Potongan Nafas Imam) - Placed directly below Live Preview */}
@@ -499,6 +525,7 @@ export default function App() {
                 arabicFontSize={arabicFontSize}
                 arabicLineHeight={arabicLineHeight}
                 aspectRatio={aspectRatio}
+                showArabic={showArabic}
                 showTranslation={showTranslation}
                 showTransliteration={showTransliteration}
                 latinFontSize={latinFontSize}
@@ -512,6 +539,7 @@ export default function App() {
                 showBismillah={showBismillah}
                 showAyahNumber={showAyahNumber}
                 textAlign={textAlign}
+                verticalOffset={verticalOffset}
               />
             )}
           </div>
