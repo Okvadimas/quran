@@ -354,7 +354,11 @@ const VersePreview = forwardRef(function VersePreview(
   const isChunkActive = mode === 'single' && previewTarget === 'chunk' && chunks && chunks.length > 0;
   const currentChunk = isChunkActive ? (chunks[activeChunkIndex] || chunks[0]) : null;
   const isLastChunk = currentChunk ? (currentChunk.endIndex === words.length - 1) : true;
-  const isFirstChunk = currentChunk ? (currentChunk.startIndex === 0 || activeChunkIndex === 0) : true;
+  const isFirstChunk = currentChunk
+    ? currentChunk.chunkType === 'translation'
+      ? activeChunkIndex === 0 || currentChunk.translationStartIndex === 0
+      : currentChunk.startIndex === 0 || activeChunkIndex === 0
+    : true;
 
   const displayedArabicText = currentChunk ? currentChunk.arabicText : (verseData?.arabicText || '');
   

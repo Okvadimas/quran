@@ -11,7 +11,7 @@ const FALLBACK_MODEL = 'gemini-3.5-flash-lite';
  * Get active Gemini API Key securely from environment variable.
  */
 export function getGeminiApiKey() {
-  return import.meta.env.VITE_GEMINI_API_KEY || '';
+  return import.meta.env.GEMINI_API_KEY || '';
 }
 
 /**

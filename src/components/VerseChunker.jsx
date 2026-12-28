@@ -53,6 +53,61 @@ export function parseArabicWords(text) {
   return words;
 }
 
+// Helper to tokenize translation words for translation-only splitting
+export function parseTranslationWords(text) {
+  if (!text) return [];
+  return text
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((token, index) => ({
+      index,
+      text: token,
+    }));
+}
+
+function createInitialTranslationChunks(tWords, arabicFallbackText, arabicWordCount) {
+  const safeArabicEnd = Math.max(0, arabicWordCount - 1);
+  const now = Date.now();
+  if (tWords.length > 14) {
+    const mid = Math.floor(tWords.length / 2);
+    return [
+      {
+        id: `chunk-${now}-1`,
+        chunkType: 'translation',
+        startIndex: 0,
+        endIndex: safeArabicEnd,
+        arabicText: arabicFallbackText,
+        translationStartIndex: 0,
+        translationEndIndex: mid,
+        customTranslation: tWords.slice(0, mid + 1).map((w) => w.text).join(' '),
+      },
+      {
+        id: `chunk-${now}-2`,
+        chunkType: 'translation',
+        startIndex: 0,
+        endIndex: safeArabicEnd,
+        arabicText: arabicFallbackText,
+        translationStartIndex: Math.min(tWords.length - 1, mid + 1),
+        translationEndIndex: tWords.length - 1,
+        customTranslation: tWords.slice(mid + 1).map((w) => w.text).join(' '),
+      },
+    ];
+  }
+  return [
+    {
+      id: `chunk-${now}-1`,
+      chunkType: 'translation',
+      startIndex: 0,
+      endIndex: safeArabicEnd,
+      arabicText: arabicFallbackText,
+      translationStartIndex: 0,
+      translationEndIndex: tWords.length - 1,
+      customTranslation: tWords.map((w) => w.text).join(' '),
+    },
+  ];
+}
+
 export default function VerseChunker({
   previewRef,
   currentVerseData,
@@ -88,6 +143,7 @@ export default function VerseChunker({
   showAyahNumber = true,
   textAlign = 'center',
   verticalOffset = 0,
+  customVerseTranslation = '',
 }) {
   const [downloadingZip, setDownloadingZip] = useState(false);
   const [zipProgress, setZipProgress] = useState({ text: '', percent: 0 });
@@ -108,6 +164,28 @@ export default function VerseChunker({
     return parseArabicWords(currentVerseData?.arabicText || '');
   }, [currentVerseData?.arabicText]);
 
+  const isTranslationOnly = !showArabic && showTranslation;
+
+  const activeFullTranslation = useMemo(() => {
+    if (customVerseTranslation && customVerseTranslation.trim() !== '') {
+      return customVerseTranslation.trim();
+    }
+    return translationLang === 'id'
+      ? currentVerseData?.indonesianText || ''
+      : currentVerseData?.englishText || '';
+  }, [
+    customVerseTranslation,
+    translationLang,
+    currentVerseData?.indonesianText,
+    currentVerseData?.englishText,
+  ]);
+
+  const translationWords = useMemo(() => {
+    return parseTranslationWords(activeFullTranslation);
+  }, [activeFullTranslation]);
+
+  const activeWords = isTranslationOnly ? translationWords : words;
+
   // Current active chunk target
   const currentTargetChunk = useMemo(() => {
     return chunks[activeChunkIndex] || chunks[0];
@@ -116,13 +194,40 @@ export default function VerseChunker({
   // Range state for currently active / edited chunk
   const [rangeSelection, setRangeSelection] = useState({ start: 0, end: 0 });
 
-  // Initialize chunks when verse changes or when chunk list is empty
+  const prevTranslationLangRef = useRef(translationLang);
+
+  // Initialize chunks when verse changes, mode changes, or when chunk list is empty
   useEffect(() => {
+    if (isTranslationOnly) {
+      if (translationWords.length === 0) return;
+      const hasOnlyUntouchedArabicChunks =
+        chunks.length > 0 &&
+        chunks.every(
+          (c) =>
+            c.chunkType !== 'translation' &&
+            c.translationStartIndex === undefined &&
+            !(c.customTranslation || '').trim()
+        );
+
+      if (chunks.length === 0 || hasOnlyUntouchedArabicChunks) {
+        setChunks(
+          createInitialTranslationChunks(
+            translationWords,
+            currentVerseData?.arabicText || '',
+            words.length
+          )
+        );
+        setActiveChunkIndex(0);
+      }
+      return;
+    }
+
     if (words.length > 0 && chunks.length === 0) {
       if (words.length > 14) {
         const mid = Math.floor(words.length / 2);
         const chunk1 = {
           id: `chunk-${Date.now()}-1`,
+          chunkType: 'arabic',
           startIndex: 0,
           endIndex: mid,
           arabicText: words.slice(0, mid + 1).map((w) => w.text).join(' '),
@@ -130,6 +235,7 @@ export default function VerseChunker({
         };
         const chunk2 = {
           id: `chunk-${Date.now()}-2`,
+          chunkType: 'arabic',
           startIndex: Math.min(words.length - 1, mid + 1),
           endIndex: words.length - 1,
           arabicText: words.slice(mid + 1).map((w) => w.text).join(' '),
@@ -140,6 +246,7 @@ export default function VerseChunker({
       } else {
         const chunk1 = {
           id: `chunk-${Date.now()}-1`,
+          chunkType: 'arabic',
           startIndex: 0,
           endIndex: words.length - 1,
           arabicText: words.map((w) => w.text).join(' '),
@@ -149,31 +256,74 @@ export default function VerseChunker({
         setActiveChunkIndex(0);
       }
     }
-  }, [selectedAyah, surahInfo?.number, words.length]);
+  }, [
+    selectedAyah,
+    surahInfo?.number,
+    words.length,
+    isTranslationOnly,
+    translationWords.length,
+    chunks.length,
+  ]);
+
+  // Re-initialize translation chunks when language changes in translation-only mode
+  useEffect(() => {
+    if (prevTranslationLangRef.current !== translationLang) {
+      prevTranslationLangRef.current = translationLang;
+      if (isTranslationOnly && translationWords.length > 0) {
+        setChunks(
+          createInitialTranslationChunks(
+            translationWords,
+            currentVerseData?.arabicText || '',
+            words.length
+          )
+        );
+        setActiveChunkIndex(0);
+      }
+    }
+  }, [translationLang, isTranslationOnly, translationWords, currentVerseData?.arabicText, words.length]);
 
   // Keep rangeSelection in sync with the current chunk
   useEffect(() => {
-    if (currentTargetChunk && words.length > 0) {
-      const validStart = Math.min(Math.max(0, currentTargetChunk.startIndex ?? 0), words.length - 1);
-      const validEnd = Math.min(Math.max(validStart, currentTargetChunk.endIndex ?? words.length - 1), words.length - 1);
+    if (currentTargetChunk && activeWords.length > 0) {
+      const rawStart = isTranslationOnly
+        ? currentTargetChunk.translationStartIndex ?? 0
+        : currentTargetChunk.startIndex ?? 0;
+      const rawEnd = isTranslationOnly
+        ? currentTargetChunk.translationEndIndex ?? activeWords.length - 1
+        : currentTargetChunk.endIndex ?? activeWords.length - 1;
+      const validStart = Math.min(Math.max(0, rawStart), activeWords.length - 1);
+      const validEnd = Math.min(Math.max(validStart, rawEnd), activeWords.length - 1);
       setRangeSelection({ start: validStart, end: validEnd });
     }
-  }, [currentTargetChunk, words.length]);
+  }, [currentTargetChunk, activeWords.length, isTranslationOnly]);
 
   // Safe and direct chunk range update helper
   const updateChunkRange = (chunkId, newStart, newEnd) => {
-    if (!chunkId || words.length === 0) return;
-    const validStart = Math.max(0, Math.min(newStart, words.length - 1));
-    const validEnd = Math.max(validStart, Math.min(newEnd, words.length - 1));
-    const slicedText = words.slice(validStart, validEnd + 1).map((w) => w.text).join(' ');
+    if (!chunkId || activeWords.length === 0) return;
+    const validStart = Math.max(0, Math.min(newStart, activeWords.length - 1));
+    const validEnd = Math.max(validStart, Math.min(newEnd, activeWords.length - 1));
+    const slicedText = activeWords
+      .slice(validStart, validEnd + 1)
+      .map((w) => w.text)
+      .join(' ');
 
     setRangeSelection({ start: validStart, end: validEnd });
 
     setChunks((prev) =>
       prev.map((c) => {
         if (c.id === chunkId) {
+          if (isTranslationOnly) {
+            return {
+              ...c,
+              chunkType: 'translation',
+              translationStartIndex: validStart,
+              translationEndIndex: validEnd,
+              customTranslation: slicedText,
+            };
+          }
           return {
             ...c,
+            chunkType: 'arabic',
             startIndex: validStart,
             endIndex: validEnd,
             arabicText: slicedText,
@@ -248,8 +398,42 @@ export default function VerseChunker({
     }
   };
 
-  // Add a new breath chunk
+  // Add a new chunk (Arabic breath chunk or Translation piece)
   const handleAddChunk = () => {
+    if (isTranslationOnly) {
+      if (translationWords.length === 0) return;
+      const lastChunk = chunks[chunks.length - 1];
+      const lastEnd = lastChunk?.translationEndIndex;
+      let nextStart = 0;
+      let nextEnd = translationWords.length - 1;
+
+      if (typeof lastEnd === 'number') {
+        if (lastEnd < translationWords.length - 1) {
+          nextStart = lastEnd + 1;
+          nextEnd = translationWords.length - 1;
+        } else {
+          nextStart = Math.floor(translationWords.length / 2);
+          nextEnd = translationWords.length - 1;
+        }
+      }
+
+      const newChunk = {
+        id: `chunk-${Date.now()}`,
+        chunkType: 'translation',
+        startIndex: 0,
+        endIndex: Math.max(0, words.length - 1),
+        arabicText: currentVerseData?.arabicText || '',
+        translationStartIndex: nextStart,
+        translationEndIndex: nextEnd,
+        customTranslation: translationWords.slice(nextStart, nextEnd + 1).map((w) => w.text).join(' '),
+      };
+
+      const newChunks = [...chunks, newChunk];
+      setChunks(newChunks);
+      setActiveChunkIndex(newChunks.length - 1);
+      return;
+    }
+
     if (words.length === 0) return;
     const lastChunk = chunks[chunks.length - 1];
     let nextStart = 0;
@@ -267,6 +451,7 @@ export default function VerseChunker({
 
     const newChunk = {
       id: `chunk-${Date.now()}`,
+      chunkType: 'arabic',
       startIndex: nextStart,
       endIndex: nextEnd,
       arabicText: words.slice(nextStart, nextEnd + 1).map((w) => w.text).join(' '),
@@ -547,14 +732,16 @@ export default function VerseChunker({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-slate-800">
-                Pecah Ayat / Potongan Nafas
+                {isTranslationOnly ? 'Pecah Terjemahan' : 'Pecah Ayat / Potongan Nafas'}
               </h3>
               <span className="text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                Imam Recitation
+                {isTranslationOnly ? 'Mode Terjemahan' : 'Imam Recitation'}
               </span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Potong ayat jadi beberapa tarikan nafas & tentukan kata awal sampai akhir secara custom
+              {isTranslationOnly
+                ? 'Potong teks terjemahan menjadi beberapa bagian dengan memilih kata awal sampai akhir'
+                : 'Potong ayat jadi beberapa tarikan nafas & tentukan kata awal sampai akhir secara custom'}
             </p>
           </div>
         </div>
@@ -585,12 +772,22 @@ export default function VerseChunker({
       {/* When Inactive, show brief benefit invitation */}
       {!isChunkMode && (
         <div className="py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200/60 flex items-start gap-3 text-xs text-slate-600">
-          <Info className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <Info className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <span className="font-semibold text-slate-700">Tips Murottal / Video Quran:</span>{' '}
-            Aktifkan fitur ini jika imam tidak membaca 1 ayat dalam 1 tarikan nafas. Anda bisa membagi ayat
-            ke dalam potongan nafas terpisah dari kata berapa saja sampai kata berapa saja, lalu ekspor semuanya
-            ke file .ZIP!
+            {isTranslationOnly ? (
+              <>
+                <span className="font-semibold text-slate-700">Tips Mode Terjemahan:</span>{' '}
+                Aktifkan fitur ini jika terjemahan terlalu panjang untuk satu slide. Anda bisa memecah
+                teks terjemahan dari kata mana saja sampai kata mana saja, lalu ekspor semuanya ke file .ZIP!
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-slate-700">Tips Murottal / Video Quran:</span>{' '}
+                Aktifkan fitur ini jika imam tidak membaca 1 ayat dalam 1 tarikan nafas. Anda bisa membagi ayat
+                ke dalam potongan nafas terpisah dari kata berapa saja sampai kata berapa saja, lalu ekspor semuanya
+                ke file .ZIP!
+              </>
+            )}
           </div>
         </div>
       )}
@@ -603,15 +800,15 @@ export default function VerseChunker({
             {/* Header: which chunk is being edited + Word Pick Target Buttons */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div className="flex items-center gap-2">
-                <SlidersHorizontal className="w-4 h-4 text-emerald-700" />
+                <SlidersHorizontal className="w-4 h-4 text-emerald-700" aria-hidden="true" />
                 <span className="text-xs font-bold text-slate-800">
                   Pilih Kata untuk{' '}
                   <span className="text-emerald-700 font-extrabold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    Nafas #{activeChunkIndex + 1}
+                    {isTranslationOnly ? 'Bagian' : 'Nafas'} #{activeChunkIndex + 1}
                   </span>
                 </span>
                 <span className="text-[11px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">
-                  Total {words.length} Kata
+                  Total {activeWords.length} Kata
                 </span>
               </div>
 
@@ -620,97 +817,116 @@ export default function VerseChunker({
                 <button
                   type="button"
                   onClick={() => setSelectionTarget('start')}
-                  className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2 ${
                     selectionTarget === 'start'
                       ? 'bg-emerald-600 text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  <BookmarkCheck className="w-3.5 h-3.5" />
+                  <BookmarkCheck className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>1. Pilih Kata Awal</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectionTarget('end')}
-                  className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2 ${
                     selectionTarget === 'end'
                       ? 'bg-emerald-600 text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  <Flag className="w-3.5 h-3.5" />
+                  <Flag className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>2. Pilih Kata Akhir</span>
                 </button>
               </div>
             </div>
 
-            {/* Arabic Word Cloud */}
-            <div
-              dir="rtl"
-              className="flex flex-wrap gap-2 p-3.5 bg-white rounded-xl border border-slate-200/90 max-h-60 overflow-y-auto selection:bg-none"
-            >
-              {words.map((word) => {
-                const isStart = word.index === rangeSelection.start;
-                const isEnd = word.index === rangeSelection.end;
-                const isSelected =
-                  word.index >= rangeSelection.start && word.index <= rangeSelection.end;
+            {/* Word Cloud (LTR for Translation-Only, RTL for Arabic) */}
+            {activeWords.length === 0 ? (
+              <div className="p-4 bg-white rounded-xl border border-slate-200/90 text-xs text-slate-500 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                <span>
+                  {isTranslationOnly
+                    ? 'Teks terjemahan tidak tersedia untuk ayat ini.'
+                    : 'Teks Arab tidak tersedia untuk ayat ini.'}
+                </span>
+              </div>
+            ) : (
+              <div
+                dir={isTranslationOnly ? 'ltr' : 'rtl'}
+                className="flex flex-wrap gap-2 p-3.5 bg-white rounded-xl border border-slate-200/90 max-h-60 overflow-y-auto selection:bg-none"
+              >
+                {activeWords.map((word) => {
+                  const isStart = word.index === rangeSelection.start;
+                  const isEnd = word.index === rangeSelection.end;
+                  const isSelected =
+                    word.index >= rangeSelection.start && word.index <= rangeSelection.end;
 
-                return (
-                  <button
-                    key={`word-chip-${word.index}`}
-                    type="button"
-                    onClick={() => handleWordChipClick(word.index)}
-                    className={`group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-base sm:text-lg font-arabic transition-all cursor-pointer border select-none ${
-                      isSelected
-                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs scale-[1.02] ring-1 ring-emerald-500'
-                        : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/80 hover:border-slate-300'
-                    }`}
-                  >
-                    {/* Word text */}
-                    <span className="font-scheherazade text-base sm:text-xl leading-none">
-                      {word.text}
-                    </span>
-
-                    {/* Order & boundary badge */}
-                    <div className="flex items-center gap-1">
+                  return (
+                    <button
+                      key={`word-chip-${word.index}`}
+                      type="button"
+                      onClick={() => handleWordChipClick(word.index)}
+                      className={`group relative inline-flex items-center gap-2 px-3 py-1.5 rounded-xl font-arabic transition-all cursor-pointer border select-none focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2 ${
+                        isTranslationOnly ? 'text-sm' : 'text-base sm:text-lg'
+                      } ${
+                        isSelected
+                          ? 'bg-emerald-600 text-white border-emerald-700 shadow-xs scale-[1.02] ring-1 ring-emerald-500'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200/80 hover:border-slate-300'
+                      }`}
+                    >
+                      {/* Word text */}
                       <span
-                        className={`text-[10px] font-sans px-1.5 py-0.5 rounded-md font-bold transition-colors ${
-                          isSelected
-                            ? 'bg-emerald-800 text-emerald-100'
-                            : 'bg-slate-200/90 text-slate-600 group-hover:bg-slate-300'
-                        }`}
+                        className={
+                          isTranslationOnly
+                            ? 'font-sans text-sm font-medium leading-snug'
+                            : 'font-scheherazade text-base sm:text-xl leading-none'
+                        }
                       >
-                        {word.index + 1}
+                        {word.text}
                       </span>
 
-                      {/* Start / End badge tags */}
-                      {isStart && isEnd ? (
-                        <span className="text-[9px] font-sans bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.2 rounded">
-                          1 Kata
+                      {/* Order & boundary badge */}
+                      <div className="flex items-center gap-1">
+                        <span
+                          className={`text-[10px] font-sans px-1.5 py-0.5 rounded-md font-bold transition-colors ${
+                            isSelected
+                              ? 'bg-emerald-800 text-emerald-100'
+                              : 'bg-slate-200/90 text-slate-600 group-hover:bg-slate-300'
+                          }`}
+                        >
+                          {word.index + 1}
                         </span>
-                      ) : isStart ? (
-                        <span className="text-[9px] font-sans bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.2 rounded">
-                          Awal
-                        </span>
-                      ) : isEnd ? (
-                        <span className="text-[9px] font-sans bg-blue-300 text-blue-950 font-extrabold px-1.5 py-0.2 rounded">
-                          Akhir
-                        </span>
-                      ) : null}
-                    </div>
 
-                    {/* Waqaf alert indicator */}
-                    {word.hasWaqaf && (
-                      <span
-                        title="Tanda waqaf (titik berhenti)"
-                        className="w-2 h-2 rounded-full bg-amber-400 absolute -top-1 -right-1 ring-2 ring-white"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+                        {/* Start / End badge tags */}
+                        {isStart && isEnd ? (
+                          <span className="text-[9px] font-sans bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.2 rounded">
+                            1 Kata
+                          </span>
+                        ) : isStart ? (
+                          <span className="text-[9px] font-sans bg-amber-400 text-amber-950 font-extrabold px-1.5 py-0.2 rounded">
+                            Awal
+                          </span>
+                        ) : isEnd ? (
+                          <span className="text-[9px] font-sans bg-blue-300 text-blue-950 font-extrabold px-1.5 py-0.2 rounded">
+                            Akhir
+                          </span>
+                        ) : null}
+                      </div>
+
+                      {/* Waqaf alert indicator */}
+                      {!isTranslationOnly && word.hasWaqaf && (
+                        <span
+                          title="Tanda waqaf (titik berhenti)"
+                          className="w-2 h-2 rounded-full bg-amber-400 absolute -top-1 -right-1 ring-2 ring-white"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Summary info bar */}
             <div className="flex items-center justify-between text-xs pt-1">
@@ -735,41 +951,44 @@ export default function VerseChunker({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-emerald-700" />
+                <Layers className="w-4 h-4 text-emerald-700" aria-hidden="true" />
                 <h4 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                  Daftar Potongan Nafas ({chunks.length})
+                  {isTranslationOnly ? 'Daftar Potongan Terjemahan' : 'Daftar Potongan Nafas'} ({chunks.length})
                 </h4>
               </div>
 
               <div className="flex items-center gap-2">
-                {/* AI Split All Button */}
-                <button
-                  type="button"
-                  onClick={handleAiSplitAll}
-                  disabled={isAiSplitting || chunks.length === 0}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60"
-                  title="Pecah otomatis terjemahan resmi Kemenag menggunakan AI sesuai potongan ayat"
-                >
-                  {isAiSplitting ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Memproses AI...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                      <span>Pisahkan Terjemahan (AI)</span>
-                    </>
-                  )}
-                </button>
+                {/* AI Split All Button (only when Arabic text is active) */}
+                {!isTranslationOnly && (
+                  <button
+                    type="button"
+                    onClick={handleAiSplitAll}
+                    disabled={isAiSplitting || chunks.length === 0}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer disabled:opacity-60"
+                    title="Pecah otomatis terjemahan resmi Kemenag menggunakan AI sesuai potongan ayat"
+                  >
+                    {isAiSplitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                        <span>Memproses AI...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
+                        <span>Pisahkan Terjemahan (AI)</span>
+                      </>
+                    )}
+                  </button>
+                )}
 
                 {/* Add Chunk */}
                 <button
                   type="button"
                   onClick={handleAddChunk}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-all cursor-pointer shadow-2xs"
+                  disabled={activeWords.length === 0}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold border border-emerald-200 transition-all cursor-pointer shadow-2xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Tambah Potongan</span>
                 </button>
               </div>
@@ -831,13 +1050,20 @@ export default function VerseChunker({
                               : 'bg-slate-100 text-slate-700'
                           }`}
                         >
-                          Nafas #{idx + 1}
+                          {isTranslationOnly ? 'Bagian' : 'Nafas'} #{idx + 1}
                         </span>
 
-                        <span className="text-[11px] font-medium text-slate-500">
-                          Kata {chunk.startIndex + 1} – {chunk.endIndex + 1} (
-                          {chunk.endIndex - chunk.startIndex + 1} kata)
-                        </span>
+                        {isTranslationOnly && typeof chunk.translationStartIndex === 'number' && typeof chunk.translationEndIndex === 'number' ? (
+                          <span className="text-[11px] font-medium text-slate-500">
+                            Kata {chunk.translationStartIndex + 1} - {chunk.translationEndIndex + 1} (
+                            {chunk.translationEndIndex - chunk.translationStartIndex + 1} kata)
+                          </span>
+                        ) : !isTranslationOnly ? (
+                          <span className="text-[11px] font-medium text-slate-500">
+                            Kata {chunk.startIndex + 1} - {chunk.endIndex + 1} (
+                            {chunk.endIndex - chunk.startIndex + 1} kata)
+                          </span>
+                        ) : null}
                       </div>
 
                       {/* Action buttons */}
@@ -855,7 +1081,7 @@ export default function VerseChunker({
                               : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
                           }`}
                         >
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>{isCurrentPreview ? 'Preview Aktif' : 'Tampilkan di Preview'}</span>
                         </button>
 
@@ -865,11 +1091,12 @@ export default function VerseChunker({
                             e.stopPropagation();
                             handleDownloadSingleChunk(chunk, idx);
                           }}
+                          aria-label={`Download gambar potongan #${idx + 1}`}
                           title="Download gambar potongan ini"
                           disabled={downloadingSingle || downloadingZip}
                           className="p-1.5 rounded-md text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
                         >
-                          <Download className="w-3.5 h-3.5" />
+                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
 
                         <button
@@ -878,10 +1105,11 @@ export default function VerseChunker({
                             e.stopPropagation();
                             handleDuplicateChunk(chunk, idx);
                           }}
+                          aria-label={`Duplikat potongan #${idx + 1}`}
                           title="Duplikat potongan"
                           className="p-1.5 rounded-md text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 transition-colors cursor-pointer"
                         >
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
 
                         {chunks.length > 1 && (
@@ -891,29 +1119,32 @@ export default function VerseChunker({
                               e.stopPropagation();
                               handleDeleteChunk(chunk.id, idx);
                             }}
+                            aria-label={`Hapus potongan #${idx + 1}`}
                             title="Hapus potongan ini"
                             className="p-1.5 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         )}
                       </div>
                     </div>
 
-                    {/* Arabic snippet with Ayah Marker ornament ONLY IF at end of ayat */}
-                    <div
-                      dir="rtl"
-                      className="font-scheherazade text-lg sm:text-xl text-slate-800 leading-relaxed py-2 px-3 bg-slate-50/70 rounded-lg border border-slate-100 text-right select-none flex items-center justify-between gap-3"
-                    >
-                      <span className="flex-1">{chunk.arabicText || '...'}</span>
-                      {showAyahNumber && selectedAyah && chunk.endIndex === words.length - 1 && (
-                        <AyahMarker
-                          number={selectedAyah}
-                          size={28}
-                          color="#0f172a"
-                        />
-                      )}
-                    </div>
+                    {/* Arabic snippet with Ayah Marker ornament ONLY IF at end of ayat (hidden in translation-only mode) */}
+                    {!isTranslationOnly && (
+                      <div
+                        dir="rtl"
+                        className="font-scheherazade text-lg sm:text-xl text-slate-800 leading-relaxed py-2 px-3 bg-slate-50/70 rounded-lg border border-slate-100 text-right select-none flex items-center justify-between gap-3"
+                      >
+                        <span className="flex-1">{chunk.arabicText || '...'}</span>
+                        {showAyahNumber && selectedAyah && chunk.endIndex === words.length - 1 && (
+                          <AyahMarker
+                            number={selectedAyah}
+                            size={28}
+                            color="#0f172a"
+                          />
+                        )}
+                      </div>
+                    )}
 
                     {/* Latin Input per chunk */}
                     {showTransliteration && (
@@ -953,35 +1184,37 @@ export default function VerseChunker({
 
                     {/* Translation Input per chunk */}
                     {showTranslation && (
-                      <div className="mt-2.5 pt-2 border-t border-slate-100">
+                      <div className={isTranslationOnly ? 'mt-1 pt-2 border-t border-slate-100' : 'mt-2.5 pt-2 border-t border-slate-100'}>
                         <div className="flex items-center justify-between text-[11px] text-slate-500 mb-1">
-                          <label className="font-medium flex items-center gap-1">
-                            <FileText className="w-3 h-3 text-slate-400" />
+                          <label htmlFor={`chunk-translation-${chunk.id}`} className="font-medium flex items-center gap-1">
+                            <FileText className="w-3 h-3 text-slate-400" aria-hidden="true" />
                             Terjemahan Potongan
                           </label>
                           <div className="flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleAiTranslateSingle(chunk, idx);
-                              }}
-                              disabled={singleAiLoadingId === chunk.id || isAiSplitting}
-                              title="Terjemahkan potongan ini menggunakan AI Gemini"
-                              className="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold hover:underline cursor-pointer disabled:opacity-50"
-                            >
-                              {singleAiLoadingId === chunk.id ? (
-                                <>
-                                  <Loader2 className="w-3 h-3 animate-spin" />
-                                  <span>Menerjemahkan...</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Sparkles className="w-3 h-3 text-amber-500" />
-                                  <span>AI Terjemahkan</span>
-                                </>
-                              )}
-                            </button>
+                            {!isTranslationOnly && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleAiTranslateSingle(chunk, idx);
+                                }}
+                                disabled={singleAiLoadingId === chunk.id || isAiSplitting}
+                                title="Terjemahkan potongan ini menggunakan AI Gemini"
+                                className="inline-flex items-center gap-1 text-[11px] text-emerald-700 hover:text-emerald-800 font-semibold hover:underline cursor-pointer disabled:opacity-50"
+                              >
+                                {singleAiLoadingId === chunk.id ? (
+                                  <>
+                                    <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                                    <span>Menerjemahkan...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Sparkles className="w-3 h-3 text-amber-500" aria-hidden="true" />
+                                    <span>AI Terjemahkan</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
                             {chunk.customTranslation && (
                               <button
                                 type="button"
@@ -996,18 +1229,35 @@ export default function VerseChunker({
                             )}
                           </div>
                         </div>
-                        <input
-                          type="text"
-                          value={chunk.customTranslation || ''}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveChunkIndex(idx);
-                            if (setPreviewTarget) setPreviewTarget('chunk');
-                          }}
-                          onChange={(e) => handleUpdateTranslation(chunk.id, e.target.value)}
-                          placeholder="Ketik terjemahan untuk potongan ini..."
-                          className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-inter cursor-text"
-                        />
+                        {isTranslationOnly ? (
+                          <textarea
+                            id={`chunk-translation-${chunk.id}`}
+                            rows={2}
+                            value={chunk.customTranslation || ''}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveChunkIndex(idx);
+                              if (setPreviewTarget) setPreviewTarget('chunk');
+                            }}
+                            onChange={(e) => handleUpdateTranslation(chunk.id, e.target.value)}
+                            placeholder="Ketik terjemahan untuk potongan ini..."
+                            className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-inter cursor-text resize-y leading-relaxed"
+                          />
+                        ) : (
+                          <input
+                            id={`chunk-translation-${chunk.id}`}
+                            type="text"
+                            value={chunk.customTranslation || ''}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setActiveChunkIndex(idx);
+                              if (setPreviewTarget) setPreviewTarget('chunk');
+                            }}
+                            onChange={(e) => handleUpdateTranslation(chunk.id, e.target.value)}
+                            placeholder="Ketik terjemahan untuk potongan ini..."
+                            className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-slate-700 placeholder-slate-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-inter cursor-text"
+                          />
+                        )}
                       </div>
                     )}
                   </div>
@@ -1052,8 +1302,8 @@ export default function VerseChunker({
                 disabled={downloadingSingle || downloadingZip}
                 className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-semibold shadow-2xs hover:shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                <Download className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Download Nafas #{activeChunkIndex + 1} (PNG)</span>
+                <Download className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
+                <span>Download {isTranslationOnly ? 'Bagian' : 'Nafas'} #{activeChunkIndex + 1} (PNG)</span>
               </button>
 
               <button
@@ -1206,7 +1456,10 @@ export default function VerseChunker({
                       >
                         {showTranslationAyahNumber &&
                           selectedAyah &&
-                          (exportingChunk.partIndex === 1 || exportingChunk.startIndex === 0) &&
+                          (exportingChunk.partIndex === 1 ||
+                            (exportingChunk.chunkType === 'translation'
+                              ? exportingChunk.translationStartIndex === 0
+                              : exportingChunk.startIndex === 0)) &&
                           !/^\s*[\(\[]\s*\d+\s*[\)\]]/.test(exportingChunk.customTranslation) && (
                             <span className="font-semibold mr-2 opacity-95">
                               ( {selectedAyah} )
