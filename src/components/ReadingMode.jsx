@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { SURAHS } from '../data/surahs';
 import { sanitizeKemenagText } from '../utils/textHelper';
+import ReadingChatDrawer from './ReadingChatDrawer';
 
 const PREFS_STORAGE_KEY = 'quran_reading_prefs_v3';
 const FONT_SIZES = [16, 18, 20, 22];
@@ -217,6 +218,8 @@ export default function ReadingMode({
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [pendingJump, setPendingJump] = useState(null);
   const [surahDescExpanded, setSurahDescExpanded] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -231,6 +234,7 @@ export default function ReadingMode({
   const settingsContainerRef = useRef(null);
   const drawerSearchInputRef = useRef(null);
   const openSurahButtonRef = useRef(null);
+  const centerPaneRef = useRef(null);
 
   const updatePref = useCallback((key, value) => {
     setPrefs((prev) => ({ ...prev, [key]: value }));
@@ -317,9 +321,18 @@ export default function ReadingMode({
     }
   }, [prefs.showAllTafsir, selectedSurah, ensureTafsirLoaded]);
 
-  // Scroll progress tracking
+  // Scroll progress tracking (center pane on desktop, window on mobile/tablet)
   useEffect(() => {
+    const centerEl = centerPaneRef.current;
+
     const updateProgress = () => {
+      const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024;
+      if (isDesktop && centerEl) {
+        const max = centerEl.scrollHeight - centerEl.clientHeight;
+        setScrollProgress(max <= 0 ? 100 : Math.min(100, Math.max(0, (centerEl.scrollTop / max) * 100)));
+        return;
+      }
+
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       if (docHeight <= 0) {
         setScrollProgress(100);
@@ -330,9 +343,15 @@ export default function ReadingMode({
     };
 
     updateProgress();
+    if (centerEl) {
+      centerEl.addEventListener('scroll', updateProgress, { passive: true });
+    }
     window.addEventListener('scroll', updateProgress, { passive: true });
     window.addEventListener('resize', updateProgress);
     return () => {
+      if (centerEl) {
+        centerEl.removeEventListener('scroll', updateProgress);
+      }
       window.removeEventListener('scroll', updateProgress);
       window.removeEventListener('resize', updateProgress);
     };
@@ -350,11 +369,13 @@ export default function ReadingMode({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [settingsOpen]);
 
-  // Escape closes popover and drawer
+  // Escape closes overlay chat (mobile/tablet), drawer, and settings popover
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        if (drawerOpen) {
+        if (chatOpen && typeof window !== 'undefined' && window.innerWidth < 1024) {
+          setChatOpen(false);
+        } else if (drawerOpen) {
           setDrawerOpen(false);
           openSurahButtonRef.current?.focus();
         } else if (settingsOpen) {
@@ -364,7 +385,7 @@ export default function ReadingMode({
     };
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [drawerOpen, settingsOpen]);
+  }, [chatOpen, drawerOpen, settingsOpen]);
 
   // Focus search input when drawer opens
   useEffect(() => {
@@ -420,6 +441,7 @@ export default function ReadingMode({
     setSelectedSurah(surahNum);
     setDrawerOpen(false);
     setSearchQuery('');
+    centerPaneRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -500,6 +522,76 @@ export default function ReadingMode({
     });
   };
 
+  const handleJumpToReference = useCallback(
+    (targetSurah, targetAyah) => {
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        setChatOpen(false);
+      }
+      setSettingsOpen(false);
+      setDrawerOpen(false);
+      setPendingJump({ surah: targetSurah, ayah: targetAyah });
+      if (targetSurah !== selectedSurah) {
+        setSelectedSurah(targetSurah);
+      }
+    },
+    [selectedSurah, setSelectedSurah]
+  );
+
+  // Execute scroll & inline reveal once the target surah verses are ready
+  useEffect(() => {
+    if (!pendingJump || pendingJump.surah !== selectedSurah || loading || surahVerses.length === 0) {
+      return undefined;
+    }
+
+    const targetAyah = pendingJump.ayah;
+    if (prefs.layout === 'paragraph') {
+      const pIdx = paragraphGroups.findIndex((g) =>
+        g.verses.some((v) => v.numberInSurah === targetAyah)
+      );
+      if (pIdx !== -1) {
+        if (!prefs.showAllTafsir) {
+          ensureTafsirLoaded(selectedSurah);
+          setActiveProseVerse((prev) => ({
+            ...prev,
+            [pIdx]: { verseNumber: targetAyah, showArabic: false, showTafsir: true },
+          }));
+        } else if (!prefs.showAllArabic) {
+          setActiveProseVerse((prev) => ({
+            ...prev,
+            [pIdx]: { verseNumber: targetAyah, showArabic: true, showTafsir: false },
+          }));
+        }
+      }
+    } else if (!prefs.showAllTafsir) {
+      ensureTafsirLoaded(selectedSurah);
+      setRevealedTafsir((prev) => {
+        const next = new Set(prev);
+        next.add(targetAyah);
+        return next;
+      });
+    }
+
+    const timer = setTimeout(() => {
+      const el = document.getElementById(`reading-ayah-${targetAyah}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      setPendingJump(null);
+    }, 80);
+
+    return () => clearTimeout(timer);
+  }, [
+    pendingJump,
+    selectedSurah,
+    loading,
+    surahVerses,
+    prefs.layout,
+    prefs.showAllTafsir,
+    prefs.showAllArabic,
+    paragraphGroups,
+    ensureTafsirLoaded,
+  ]);
+
   const descriptionParagraphs = useMemo(() => {
     const raw = surahMeta?.deskripsi || '';
     if (!raw) return [];
@@ -516,90 +608,94 @@ export default function ReadingMode({
 
   return (
     <div
-      className="reading-shell flex flex-col overflow-x-clip font-jakarta"
+      className="reading-shell flex flex-col lg:h-screen lg:overflow-hidden overflow-x-clip font-jakarta"
       data-reading-theme={prefs.theme}
     >
-      {/* 2px fixed reading progress bar */}
-      <div
-        className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none"
-        aria-hidden="true"
-      >
-        <div
-          className="reading-progress-fill h-full transition-[width] duration-150"
-          style={{ width: `${scrollProgress.toFixed(1)}%`, backgroundColor: 'var(--r-accent)' }}
-        />
-      </div>
-
-      {/* Minimal sticky header */}
+      {/* Minimal fixed-height top bar */}
       <header
-        className="sticky top-0 z-40 border-b"
+        className="shrink-0 z-40 h-16 border-b"
         style={{ backgroundColor: 'var(--r-bg)', borderColor: 'var(--r-border)' }}
       >
-        <div className="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
-          {/* Left: Mode switcher */}
-          <nav
-            aria-label="Pilihan mode aplikasi"
-            className="inline-flex items-center p-1 rounded-lg border shrink-0"
-            style={{ backgroundColor: 'var(--r-surface)', borderColor: 'var(--r-border)' }}
-          >
-            <button
-              type="button"
-              onClick={onSwitchToStudio}
-              aria-pressed="false"
-              className="min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs sm:text-sm font-medium transition-colors"
-              style={{ color: 'var(--r-muted)' }}
+        <div className="w-full h-full px-3 sm:px-5 flex items-center justify-between gap-2">
+          {/* Left cluster: Mode switcher, mobile Surah trigger, desktop surah indicator */}
+          <div className="flex items-center gap-2 min-w-0">
+            <nav
+              aria-label="Pilihan mode aplikasi"
+              className="inline-flex items-center p-1 rounded-lg border shrink-0"
+              style={{ backgroundColor: 'var(--r-surface)', borderColor: 'var(--r-border)' }}
             >
-              Studio
-            </button>
+              <button
+                type="button"
+                onClick={onSwitchToStudio}
+                aria-pressed="false"
+                className="min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs sm:text-sm font-medium transition-colors"
+                style={{ color: 'var(--r-muted)' }}
+              >
+                Studio
+              </button>
+              <button
+                type="button"
+                aria-pressed="true"
+                className="min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs sm:text-sm font-semibold transition-colors"
+                style={{
+                  backgroundColor: 'var(--r-surface-elevated)',
+                  color: 'var(--r-text)',
+                  border: '1px solid var(--r-border)',
+                }}
+              >
+                Reading
+              </button>
+            </nav>
+
+            {/* Mobile-only Surah picker button */}
             <button
+              ref={openSurahButtonRef}
               type="button"
-              aria-pressed="true"
-              className="min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs sm:text-sm font-semibold transition-colors"
+              onClick={() => {
+                setSettingsOpen(false);
+                setChatOpen(false);
+                setSearchQuery('');
+                setDrawerOpen(true);
+              }}
+              aria-haspopup="dialog"
+              aria-expanded={drawerOpen}
+              className="lg:hidden min-h-[38px] min-w-0 px-2.5 rounded-lg border inline-flex items-center gap-1 text-xs font-medium transition-colors hover:opacity-85"
               style={{
-                backgroundColor: 'var(--r-surface-elevated)',
+                borderColor: 'var(--r-border)',
                 color: 'var(--r-text)',
-                border: '1px solid var(--r-border)',
+                backgroundColor: 'var(--r-surface)',
               }}
             >
-              Reading
+              <span className="truncate max-w-[115px]">
+                {selectedSurah}. {displaySurah.namaLatin}
+              </span>
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="shrink-0"
+                style={{ color: 'var(--r-muted)' }}
+              >
+                <path d="M6 8l4 4 4-4" />
+              </svg>
             </button>
-          </nav>
 
-          {/* Center: Surah picker button */}
-          <button
-            ref={openSurahButtonRef}
-            type="button"
-            onClick={() => {
-              setSettingsOpen(false);
-              setSearchQuery('');
-              setDrawerOpen(true);
-            }}
-            aria-haspopup="dialog"
-            aria-expanded={drawerOpen}
-            className="min-h-[44px] min-w-0 px-2 sm:px-3.5 rounded-lg inline-flex items-center gap-1.5 text-sm font-semibold transition-colors hover:opacity-85"
-            style={{ color: 'var(--r-text)' }}
-          >
-            <span className="truncate">
-              {selectedSurah}. {displaySurah.namaLatin}
-            </span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="shrink-0"
-              style={{ color: 'var(--r-muted)' }}
+            {/* Desktop active surah indicator */}
+            <span
+              className="hidden lg:inline-block text-sm font-semibold pl-2 truncate"
+              style={{ color: 'var(--r-text)' }}
             >
-              <path d="M6 8l4 4 4-4" />
-            </svg>
-          </button>
+              QS. {selectedSurah}. {displaySurah.namaLatin}
+            </span>
+          </div>
 
-          {/* Right: Quick Arab toggle, Quick Tafsir toggle (sm+), Settings popover */}
+          {/* Right cluster: Quick Arab toggle, Quick Tafsir toggle (sm+), mobile Tanya button, Settings popover */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -634,6 +730,25 @@ export default function ReadingMode({
               title="Tampilkan atau sembunyikan seluruh tafsir Kemenag RI"
             >
               {prefs.showAllTafsir ? 'Tutup Tafsir' : 'Tafsir'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setSettingsOpen(false);
+                setDrawerOpen(false);
+                setChatOpen((prev) => !prev);
+              }}
+              aria-expanded={chatOpen}
+              className="lg:hidden min-h-[40px] px-2.5 rounded-lg border text-xs font-medium transition-colors"
+              style={{
+                borderColor: chatOpen ? 'var(--r-accent)' : 'var(--r-accent)',
+                backgroundColor: 'var(--r-accent-soft)',
+                color: 'var(--r-accent)',
+              }}
+              title="Tanya seputar Al-Qur'an dan cari rujukan ayat"
+            >
+              Tanya
             </button>
 
             <div className="relative" ref={settingsContainerRef}>
@@ -870,9 +985,142 @@ export default function ReadingMode({
         </div>
       </header>
 
-      {/* Main reading content */}
-      <main className="flex-1 w-full px-5 sm:px-8 pt-10 pb-16">
-        <article className="max-w-[64ch] mx-auto">
+      {/* 3-pane fixed-shell body: left Surah list + scrollable center + always-open right Tanya panel */}
+      <div className="flex-1 min-h-0 w-full flex">
+        {/* LEFT PANE: Fixed Surah List (drawer on mobile/tablet) */}
+        <div
+          className={`${
+            drawerOpen ? 'fixed inset-0 z-50 flex' : 'hidden'
+          } lg:static lg:inset-auto lg:z-auto lg:flex lg:w-[270px] xl:w-[300px] 2xl:w-[330px] lg:shrink-0 lg:h-full`}
+        >
+          {drawerOpen && (
+            <div
+              className="fixed inset-0 lg:hidden"
+              style={{ backgroundColor: 'rgba(15, 18, 16, 0.48)' }}
+              onClick={() => {
+                setDrawerOpen(false);
+                openSurahButtonRef.current?.focus();
+              }}
+              aria-hidden="true"
+            />
+          )}
+          <aside
+            aria-label="Daftar surah"
+            className="relative z-10 w-[85vw] max-w-xs h-full lg:w-full lg:max-w-none border-r flex flex-col"
+            style={{
+              backgroundColor: 'var(--r-surface-elevated)',
+              borderColor: 'var(--r-border)',
+              color: 'var(--r-text)',
+            }}
+          >
+            <div className="p-3 border-b shrink-0 space-y-2" style={{ borderColor: 'var(--r-border)' }}>
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-xs font-semibold uppercase tracking-wide m-0" style={{ color: 'var(--r-muted)' }}>
+                  Daftar Surah
+                </h2>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] tabular-nums" style={{ color: 'var(--r-muted)' }}>
+                    114
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDrawerOpen(false);
+                      openSurahButtonRef.current?.focus();
+                    }}
+                    aria-label="Tutup daftar surah"
+                    className="lg:hidden min-h-[32px] px-2 rounded-md text-xs font-medium hover:opacity-80"
+                    style={{ color: 'var(--r-muted)' }}
+                  >
+                    Tutup
+                  </button>
+                </div>
+              </div>
+              <label htmlFor="reading-surah-search" className="sr-only">
+                Cari nama atau nomor surah
+              </label>
+              <input
+                ref={drawerSearchInputRef}
+                id="reading-surah-search"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari surah atau nomor..."
+                className="w-full min-h-[38px] px-3 rounded-lg border text-xs sm:text-sm"
+                style={{
+                  backgroundColor: 'var(--r-bg)',
+                  borderColor: 'var(--r-border)',
+                  color: 'var(--r-text)',
+                }}
+              />
+            </div>
+
+            {filteredSurahs.length > 0 ? (
+              <ul className="flex-1 overflow-y-auto divide-y m-0 p-0 list-none" style={{ borderColor: 'var(--r-border)' }}>
+                {filteredSurahs.map((s) => {
+                  const isCurrent = s.number === selectedSurah;
+                  return (
+                    <li key={s.number} style={{ borderColor: 'var(--r-border)' }}>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectSurah(s.number)}
+                        className="w-full min-h-[48px] px-3.5 py-2.5 text-left flex items-center justify-between gap-2 transition-colors hover:opacity-90"
+                        style={{
+                          backgroundColor: isCurrent ? 'var(--r-accent-soft)' : 'transparent',
+                          color: 'var(--r-text)',
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <div
+                            className="text-xs sm:text-[13px] font-semibold truncate"
+                            style={{ color: isCurrent ? 'var(--r-accent)' : 'var(--r-text)' }}
+                          >
+                            {s.number}. {s.englishName}
+                          </div>
+                          <div className="text-[11px] truncate" style={{ color: 'var(--r-muted)' }}>
+                            {s.englishNameTranslation} · {formatRevelationType(s.revelationType)} · {s.numberOfAyahs} ayat
+                          </div>
+                        </div>
+                        {isCurrent && (
+                          <span
+                            className="text-[11px] font-medium shrink-0"
+                            style={{ color: 'var(--r-accent)' }}
+                          >
+                            Aktif
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="px-4 py-8 text-center text-xs sm:text-sm" style={{ color: 'var(--r-muted)' }}>
+                Tidak ada surah yang cocok dengan pencarian &quot;{searchQuery}&quot;.
+              </div>
+            )}
+          </aside>
+        </div>
+
+        {/* CENTER PANE: Independently scrollable reading content */}
+        <div
+          ref={centerPaneRef}
+          className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto relative flex flex-col"
+        >
+          {/* 2px sticky reading progress bar inside center pane */}
+          <div
+            className="sticky top-0 left-0 right-0 h-[2px] z-20 pointer-events-none shrink-0"
+            aria-hidden="true"
+          >
+            <div
+              className="reading-progress-fill h-full transition-[width] duration-150"
+              style={{ width: `${scrollProgress.toFixed(1)}%`, backgroundColor: 'var(--r-accent)' }}
+            />
+          </div>
+
+          {/* Main reading content */}
+          <main className="flex-1 w-full px-5 sm:px-8 lg:px-10 pt-8 pb-16">
+        <article className="max-w-[68ch] mx-auto">
           {/* Editorial Surah Header */}
           <header className="text-center pb-8 mb-10 border-b" style={{ borderColor: 'var(--r-border)' }}>
             <p className="text-xs font-semibold tracking-wide mb-2" style={{ color: 'var(--r-accent)' }}>
@@ -996,7 +1244,8 @@ export default function ReadingMode({
                 return (
                   <section
                     key={num}
-                    className="reading-verse-item grid grid-cols-1 sm:grid-cols-[2.75rem_1fr] gap-2 sm:gap-4 items-baseline"
+                    id={`reading-ayah-${num}`}
+                    className="reading-verse-item grid grid-cols-1 sm:grid-cols-[2.75rem_1fr] gap-2 sm:gap-4 items-baseline scroll-mt-24"
                   >
                     <div className="flex items-center sm:block">
                       <span
@@ -1187,11 +1436,12 @@ export default function ReadingMode({
                           <React.Fragment key={num}>
                             {canClickSuperscript ? (
                               <button
+                                id={`reading-ayah-${num}`}
                                 type="button"
                                 onClick={() => handleClickProseVerse(pIdx, num)}
                                 aria-expanded={isSelected}
                                 aria-label={`Buka rincian ayat ${num}`}
-                                className="inline-flex items-center justify-center align-super text-[11px] font-semibold font-jakarta mr-1 px-1.5 min-w-[22px] min-h-[22px] rounded transition-colors"
+                                className="inline-flex items-center justify-center align-super text-[11px] font-semibold font-jakarta mr-1 px-1.5 min-w-[22px] min-h-[22px] rounded transition-colors scroll-mt-24"
                                 style={{
                                   color: isSelected ? 'var(--r-accent-fg)' : 'var(--r-accent)',
                                   backgroundColor: isSelected ? 'var(--r-accent)' : 'var(--r-accent-soft)',
@@ -1201,7 +1451,8 @@ export default function ReadingMode({
                               </button>
                             ) : (
                               <sup
-                                className="text-[11px] font-semibold font-jakarta mr-1"
+                                id={`reading-ayah-${num}`}
+                                className="text-[11px] font-semibold font-jakarta mr-1 scroll-mt-24"
                                 style={{ color: 'var(--r-accent)' }}
                               >
                                 {num}
@@ -1434,123 +1685,21 @@ export default function ReadingMode({
         className="border-t py-6 px-5 text-center text-xs"
         style={{ borderColor: 'var(--r-border)', color: 'var(--r-muted)' }}
       >
-        <p className="max-w-[64ch] mx-auto m-0">
+        <p className="max-w-[68ch] mx-auto m-0">
           {activeDataSource === 'kemenag'
             ? 'Sumber terjemahan & tafsir: Kemenag RI (EQuran.id)'
             : 'Sumber terjemahan: AlQuran.cloud (mode fallback). Tafsir dimuat dari EQuran.id (Kemenag RI).'}
         </p>
       </footer>
-
-      {/* Surah Picker Modal / Drawer */}
-      {drawerOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-6"
-          style={{ backgroundColor: 'rgba(15, 18, 16, 0.52)' }}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) {
-              setDrawerOpen(false);
-              openSurahButtonRef.current?.focus();
-            }
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="reading-surah-drawer-title"
-            className="reading-reveal w-full max-w-md rounded-xl border overflow-hidden flex flex-col max-h-[82vh]"
-            style={{
-              backgroundColor: 'var(--r-surface-elevated)',
-              borderColor: 'var(--r-border)',
-              boxShadow: 'var(--r-shadow)',
-              color: 'var(--r-text)',
-            }}
-          >
-            <div
-              className="flex items-center justify-between px-4 py-3 border-b"
-              style={{ borderColor: 'var(--r-border)' }}
-            >
-              <h2 id="reading-surah-drawer-title" className="text-base font-semibold m-0">
-                Pilih Surah (1 - 114)
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  openSurahButtonRef.current?.focus();
-                }}
-                aria-label="Tutup daftar surah"
-                className="min-h-[38px] px-2.5 rounded-lg text-sm font-medium hover:opacity-80"
-                style={{ color: 'var(--r-muted)' }}
-              >
-                Tutup
-              </button>
-            </div>
-
-            <div className="p-3 border-b" style={{ borderColor: 'var(--r-border)' }}>
-              <label htmlFor="reading-surah-search" className="sr-only">
-                Cari nama atau nomor surah
-              </label>
-              <input
-                ref={drawerSearchInputRef}
-                id="reading-surah-search"
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari surah (contoh: Fatihah, 23, Yasin)"
-                className="w-full min-h-[44px] px-3.5 rounded-lg border text-sm"
-                style={{
-                  backgroundColor: 'var(--r-bg)',
-                  borderColor: 'var(--r-border)',
-                  color: 'var(--r-text)',
-                }}
-              />
-            </div>
-
-            {filteredSurahs.length > 0 ? (
-              <ul className="overflow-y-auto divide-y m-0 p-0 list-none" style={{ borderColor: 'var(--r-border)' }}>
-                {filteredSurahs.map((s) => {
-                  const isCurrent = s.number === selectedSurah;
-                  return (
-                    <li key={s.number} style={{ borderColor: 'var(--r-border)' }}>
-                      <button
-                        type="button"
-                        onClick={() => handleSelectSurah(s.number)}
-                        className="w-full min-h-[56px] px-4 py-3 text-left flex items-center justify-between gap-3 transition-colors"
-                        style={{
-                          backgroundColor: isCurrent ? 'var(--r-accent-soft)' : 'transparent',
-                          color: 'var(--r-text)',
-                        }}
-                      >
-                        <div className="min-w-0">
-                          <div
-                            className="text-sm font-semibold truncate"
-                            style={{ color: isCurrent ? 'var(--r-accent)' : 'var(--r-text)' }}
-                          >
-                            {s.number}. {s.englishName}
-                          </div>
-                          <div className="text-xs truncate" style={{ color: 'var(--r-muted)' }}>
-                            {s.englishNameTranslation} · {formatRevelationType(s.revelationType)} · {s.numberOfAyahs} ayat
-                          </div>
-                        </div>
-                        <span
-                          className="text-xs font-medium shrink-0"
-                          style={{ color: isCurrent ? 'var(--r-accent)' : 'var(--r-muted)' }}
-                        >
-                          {isCurrent ? 'Aktif' : 'Buka'}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--r-muted)' }}>
-                Tidak ada surah yang cocok dengan pencarian "{searchQuery}".
-              </div>
-            )}
-          </div>
         </div>
-      )}
+
+        <ReadingChatDrawer
+          open={chatOpen}
+          onClose={() => setChatOpen(false)}
+          currentSurah={{ number: selectedSurah, name: displaySurah.namaLatin }}
+          onJumpToReference={handleJumpToReference}
+        />
+      </div>
     </div>
   );
 }
