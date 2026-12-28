@@ -5,7 +5,9 @@ export const SURAHS = [
     "englishName": "Al-Faatiha",
     "englishNameTranslation": "The Opening",
     "numberOfAyahs": 7,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Fatihah",
+    "indonesianTranslation": "Pembukaan"
   },
   {
     "number": 2,
@@ -13,7 +15,9 @@ export const SURAHS = [
     "englishName": "Al-Baqara",
     "englishNameTranslation": "The Cow",
     "numberOfAyahs": 286,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Baqarah",
+    "indonesianTranslation": "Sapi"
   },
   {
     "number": 3,
@@ -21,7 +25,9 @@ export const SURAHS = [
     "englishName": "Aal-i-Imraan",
     "englishNameTranslation": "The Family of Imraan",
     "numberOfAyahs": 200,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Ali 'Imran",
+    "indonesianTranslation": "Keluarga Imran"
   },
   {
     "number": 4,
@@ -29,7 +35,9 @@ export const SURAHS = [
     "englishName": "An-Nisaa",
     "englishNameTranslation": "The Women",
     "numberOfAyahs": 176,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "An-Nisa'",
+    "indonesianTranslation": "Wanita"
   },
   {
     "number": 5,
@@ -37,7 +45,9 @@ export const SURAHS = [
     "englishName": "Al-Maaida",
     "englishNameTranslation": "The Table",
     "numberOfAyahs": 120,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Ma'idah",
+    "indonesianTranslation": "Hidangan"
   },
   {
     "number": 6,
@@ -45,7 +55,9 @@ export const SURAHS = [
     "englishName": "Al-An'aam",
     "englishNameTranslation": "The Cattle",
     "numberOfAyahs": 165,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-An'am",
+    "indonesianTranslation": "Binatang Ternak"
   },
   {
     "number": 7,
@@ -53,7 +65,9 @@ export const SURAHS = [
     "englishName": "Al-A'raaf",
     "englishNameTranslation": "The Heights",
     "numberOfAyahs": 206,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-A'raf",
+    "indonesianTranslation": "Tempat Tertinggi"
   },
   {
     "number": 8,
@@ -61,7 +75,9 @@ export const SURAHS = [
     "englishName": "Al-Anfaal",
     "englishNameTranslation": "The Spoils of War",
     "numberOfAyahs": 75,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Anfal",
+    "indonesianTranslation": "Rampasan Perang"
   },
   {
     "number": 9,
@@ -69,7 +85,9 @@ export const SURAHS = [
     "englishName": "At-Tawba",
     "englishNameTranslation": "The Repentance",
     "numberOfAyahs": 129,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "At-Taubah",
+    "indonesianTranslation": "Pengampunan"
   },
   {
     "number": 10,
@@ -77,7 +95,9 @@ export const SURAHS = [
     "englishName": "Yunus",
     "englishNameTranslation": "Jonas",
     "numberOfAyahs": 109,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Yunus",
+    "indonesianTranslation": "Yunus"
   },
   {
     "number": 11,
@@ -85,7 +105,9 @@ export const SURAHS = [
     "englishName": "Hud",
     "englishNameTranslation": "Hud",
     "numberOfAyahs": 123,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Hud",
+    "indonesianTranslation": "Hud"
   },
   {
     "number": 12,
@@ -93,7 +115,9 @@ export const SURAHS = [
     "englishName": "Yusuf",
     "englishNameTranslation": "Joseph",
     "numberOfAyahs": 111,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Yusuf",
+    "indonesianTranslation": "Yusuf"
   },
   {
     "number": 13,
@@ -101,7 +125,9 @@ export const SURAHS = [
     "englishName": "Ar-Ra'd",
     "englishNameTranslation": "The Thunder",
     "numberOfAyahs": 43,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Ar-Ra'd",
+    "indonesianTranslation": "Guruh"
   },
   {
     "number": 14,
@@ -109,7 +135,9 @@ export const SURAHS = [
     "englishName": "Ibrahim",
     "englishNameTranslation": "Abraham",
     "numberOfAyahs": 52,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Ibrahim",
+    "indonesianTranslation": "Ibrahim"
   },
   {
     "number": 15,
@@ -117,7 +145,9 @@ export const SURAHS = [
     "englishName": "Al-Hijr",
     "englishNameTranslation": "The Rock",
     "numberOfAyahs": 99,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Hijr",
+    "indonesianTranslation": "Hijr"
   },
   {
     "number": 16,
@@ -125,7 +155,9 @@ export const SURAHS = [
     "englishName": "An-Nahl",
     "englishNameTranslation": "The Bee",
     "numberOfAyahs": 128,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "An-Nahl",
+    "indonesianTranslation": "Lebah"
   },
   {
     "number": 17,
@@ -133,7 +165,9 @@ export const SURAHS = [
     "englishName": "Al-Israa",
     "englishNameTranslation": "The Night Journey",
     "numberOfAyahs": 111,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Isra'",
+    "indonesianTranslation": "Memperjalankan Malam Hari"
   },
   {
     "number": 18,
@@ -141,7 +175,9 @@ export const SURAHS = [
     "englishName": "Al-Kahf",
     "englishNameTranslation": "The Cave",
     "numberOfAyahs": 110,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Kahf",
+    "indonesianTranslation": "Goa"
   },
   {
     "number": 19,
@@ -149,7 +185,9 @@ export const SURAHS = [
     "englishName": "Maryam",
     "englishNameTranslation": "Mary",
     "numberOfAyahs": 98,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Maryam",
+    "indonesianTranslation": "Maryam"
   },
   {
     "number": 20,
@@ -157,7 +195,9 @@ export const SURAHS = [
     "englishName": "Taa-Haa",
     "englishNameTranslation": "Taa-Haa",
     "numberOfAyahs": 135,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Taha",
+    "indonesianTranslation": "Taha"
   },
   {
     "number": 21,
@@ -165,7 +205,9 @@ export const SURAHS = [
     "englishName": "Al-Anbiyaa",
     "englishNameTranslation": "The Prophets",
     "numberOfAyahs": 112,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Anbiya'",
+    "indonesianTranslation": "Para Nabi"
   },
   {
     "number": 22,
@@ -173,7 +215,9 @@ export const SURAHS = [
     "englishName": "Al-Hajj",
     "englishNameTranslation": "The Pilgrimage",
     "numberOfAyahs": 78,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Hajj",
+    "indonesianTranslation": "Haji"
   },
   {
     "number": 23,
@@ -181,7 +225,9 @@ export const SURAHS = [
     "englishName": "Al-Muminoon",
     "englishNameTranslation": "The Believers",
     "numberOfAyahs": 118,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Mu'minun",
+    "indonesianTranslation": "Orang-Orang Mukmin"
   },
   {
     "number": 24,
@@ -189,7 +235,9 @@ export const SURAHS = [
     "englishName": "An-Noor",
     "englishNameTranslation": "The Light",
     "numberOfAyahs": 64,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "An-Nur",
+    "indonesianTranslation": "Cahaya"
   },
   {
     "number": 25,
@@ -197,7 +245,9 @@ export const SURAHS = [
     "englishName": "Al-Furqaan",
     "englishNameTranslation": "The Criterion",
     "numberOfAyahs": 77,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Furqan",
+    "indonesianTranslation": "Pembeda"
   },
   {
     "number": 26,
@@ -205,7 +255,9 @@ export const SURAHS = [
     "englishName": "Ash-Shu'araa",
     "englishNameTranslation": "The Poets",
     "numberOfAyahs": 227,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Asy-Syu'ara'",
+    "indonesianTranslation": "Para Penyair"
   },
   {
     "number": 27,
@@ -213,7 +265,9 @@ export const SURAHS = [
     "englishName": "An-Naml",
     "englishNameTranslation": "The Ant",
     "numberOfAyahs": 93,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "An-Naml",
+    "indonesianTranslation": "Semut-semut"
   },
   {
     "number": 28,
@@ -221,7 +275,9 @@ export const SURAHS = [
     "englishName": "Al-Qasas",
     "englishNameTranslation": "The Stories",
     "numberOfAyahs": 88,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Qasas",
+    "indonesianTranslation": "Kisah-Kisah"
   },
   {
     "number": 29,
@@ -229,7 +285,9 @@ export const SURAHS = [
     "englishName": "Al-Ankaboot",
     "englishNameTranslation": "The Spider",
     "numberOfAyahs": 69,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-'Ankabut",
+    "indonesianTranslation": "Laba-Laba"
   },
   {
     "number": 30,
@@ -237,7 +295,9 @@ export const SURAHS = [
     "englishName": "Ar-Room",
     "englishNameTranslation": "The Romans",
     "numberOfAyahs": 60,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Ar-Rum",
+    "indonesianTranslation": "Romawi"
   },
   {
     "number": 31,
@@ -245,7 +305,9 @@ export const SURAHS = [
     "englishName": "Luqman",
     "englishNameTranslation": "Luqman",
     "numberOfAyahs": 34,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Luqman",
+    "indonesianTranslation": "Luqman"
   },
   {
     "number": 32,
@@ -253,7 +315,9 @@ export const SURAHS = [
     "englishName": "As-Sajda",
     "englishNameTranslation": "The Prostration",
     "numberOfAyahs": 30,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "As-Sajdah",
+    "indonesianTranslation": "Sajdah"
   },
   {
     "number": 33,
@@ -261,7 +325,9 @@ export const SURAHS = [
     "englishName": "Al-Ahzaab",
     "englishNameTranslation": "The Clans",
     "numberOfAyahs": 73,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Ahzab",
+    "indonesianTranslation": "Golongan Yang Bersekutu"
   },
   {
     "number": 34,
@@ -269,7 +335,9 @@ export const SURAHS = [
     "englishName": "Saba",
     "englishNameTranslation": "Sheba",
     "numberOfAyahs": 54,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Saba'",
+    "indonesianTranslation": "Saba'"
   },
   {
     "number": 35,
@@ -277,7 +345,9 @@ export const SURAHS = [
     "englishName": "Faatir",
     "englishNameTranslation": "The Originator",
     "numberOfAyahs": 45,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Fatir",
+    "indonesianTranslation": "Maha Pencipta"
   },
   {
     "number": 36,
@@ -285,7 +355,9 @@ export const SURAHS = [
     "englishName": "Yaseen",
     "englishNameTranslation": "Yaseen",
     "numberOfAyahs": 83,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Yasin",
+    "indonesianTranslation": "Yasin"
   },
   {
     "number": 37,
@@ -293,7 +365,9 @@ export const SURAHS = [
     "englishName": "As-Saaffaat",
     "englishNameTranslation": "Those drawn up in Ranks",
     "numberOfAyahs": 182,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "As-Saffat",
+    "indonesianTranslation": "Barisan-Barisan"
   },
   {
     "number": 38,
@@ -301,7 +375,9 @@ export const SURAHS = [
     "englishName": "Saad",
     "englishNameTranslation": "The letter Saad",
     "numberOfAyahs": 88,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Sad",
+    "indonesianTranslation": "Sad"
   },
   {
     "number": 39,
@@ -309,7 +385,9 @@ export const SURAHS = [
     "englishName": "Az-Zumar",
     "englishNameTranslation": "The Groups",
     "numberOfAyahs": 75,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Az-Zumar",
+    "indonesianTranslation": "Rombongan"
   },
   {
     "number": 40,
@@ -317,7 +395,9 @@ export const SURAHS = [
     "englishName": "Ghafir",
     "englishNameTranslation": "The Forgiver",
     "numberOfAyahs": 85,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Ghafir",
+    "indonesianTranslation": "Maha Pengampun"
   },
   {
     "number": 41,
@@ -325,7 +405,9 @@ export const SURAHS = [
     "englishName": "Fussilat",
     "englishNameTranslation": "Explained in detail",
     "numberOfAyahs": 54,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Fussilat",
+    "indonesianTranslation": "Yang Dijelaskan"
   },
   {
     "number": 42,
@@ -333,7 +415,9 @@ export const SURAHS = [
     "englishName": "Ash-Shura",
     "englishNameTranslation": "Consultation",
     "numberOfAyahs": 53,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Asy-Syura",
+    "indonesianTranslation": "Musyawarah"
   },
   {
     "number": 43,
@@ -341,7 +425,9 @@ export const SURAHS = [
     "englishName": "Az-Zukhruf",
     "englishNameTranslation": "Ornaments of gold",
     "numberOfAyahs": 89,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Az-Zukhruf",
+    "indonesianTranslation": "Perhiasan"
   },
   {
     "number": 44,
@@ -349,7 +435,9 @@ export const SURAHS = [
     "englishName": "Ad-Dukhaan",
     "englishNameTranslation": "The Smoke",
     "numberOfAyahs": 59,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Ad-Dukhan",
+    "indonesianTranslation": "Kabut"
   },
   {
     "number": 45,
@@ -357,7 +445,9 @@ export const SURAHS = [
     "englishName": "Al-Jaathiya",
     "englishNameTranslation": "Crouching",
     "numberOfAyahs": 37,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Jasiyah",
+    "indonesianTranslation": "Berlutut"
   },
   {
     "number": 46,
@@ -365,7 +455,9 @@ export const SURAHS = [
     "englishName": "Al-Ahqaf",
     "englishNameTranslation": "The Dunes",
     "numberOfAyahs": 35,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Ahqaf",
+    "indonesianTranslation": "Bukit Pasir"
   },
   {
     "number": 47,
@@ -373,7 +465,9 @@ export const SURAHS = [
     "englishName": "Muhammad",
     "englishNameTranslation": "Muhammad",
     "numberOfAyahs": 38,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Muhammad",
+    "indonesianTranslation": "Muhammad"
   },
   {
     "number": 48,
@@ -381,7 +475,9 @@ export const SURAHS = [
     "englishName": "Al-Fath",
     "englishNameTranslation": "The Victory",
     "numberOfAyahs": 29,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Fath",
+    "indonesianTranslation": "Kemenangan"
   },
   {
     "number": 49,
@@ -389,7 +485,9 @@ export const SURAHS = [
     "englishName": "Al-Hujuraat",
     "englishNameTranslation": "The Inner Apartments",
     "numberOfAyahs": 18,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Hujurat",
+    "indonesianTranslation": "Kamar-Kamar"
   },
   {
     "number": 50,
@@ -397,7 +495,9 @@ export const SURAHS = [
     "englishName": "Qaaf",
     "englishNameTranslation": "The letter Qaaf",
     "numberOfAyahs": 45,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Qaf",
+    "indonesianTranslation": "Qaf"
   },
   {
     "number": 51,
@@ -405,7 +505,9 @@ export const SURAHS = [
     "englishName": "Adh-Dhaariyat",
     "englishNameTranslation": "The Winnowing Winds",
     "numberOfAyahs": 60,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Az-Zariyat",
+    "indonesianTranslation": "Angin yang Menerbangkan"
   },
   {
     "number": 52,
@@ -413,7 +515,9 @@ export const SURAHS = [
     "englishName": "At-Tur",
     "englishNameTranslation": "The Mount",
     "numberOfAyahs": 49,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "At-Tur",
+    "indonesianTranslation": "Bukit Tursina"
   },
   {
     "number": 53,
@@ -421,7 +525,9 @@ export const SURAHS = [
     "englishName": "An-Najm",
     "englishNameTranslation": "The Star",
     "numberOfAyahs": 62,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "An-Najm",
+    "indonesianTranslation": "Bintang"
   },
   {
     "number": 54,
@@ -429,7 +535,9 @@ export const SURAHS = [
     "englishName": "Al-Qamar",
     "englishNameTranslation": "The Moon",
     "numberOfAyahs": 55,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Qamar",
+    "indonesianTranslation": "Bulan"
   },
   {
     "number": 55,
@@ -437,7 +545,9 @@ export const SURAHS = [
     "englishName": "Ar-Rahmaan",
     "englishNameTranslation": "The Beneficent",
     "numberOfAyahs": 78,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Ar-Rahman",
+    "indonesianTranslation": "Maha Pengasih"
   },
   {
     "number": 56,
@@ -445,7 +555,9 @@ export const SURAHS = [
     "englishName": "Al-Waaqia",
     "englishNameTranslation": "The Inevitable",
     "numberOfAyahs": 96,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Waqi'ah",
+    "indonesianTranslation": "Hari Kiamat"
   },
   {
     "number": 57,
@@ -453,7 +565,9 @@ export const SURAHS = [
     "englishName": "Al-Hadid",
     "englishNameTranslation": "The Iron",
     "numberOfAyahs": 29,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Hadid",
+    "indonesianTranslation": "Besi"
   },
   {
     "number": 58,
@@ -461,7 +575,9 @@ export const SURAHS = [
     "englishName": "Al-Mujaadila",
     "englishNameTranslation": "The Pleading Woman",
     "numberOfAyahs": 22,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Mujadilah",
+    "indonesianTranslation": "Gugatan"
   },
   {
     "number": 59,
@@ -469,7 +585,9 @@ export const SURAHS = [
     "englishName": "Al-Hashr",
     "englishNameTranslation": "The Exile",
     "numberOfAyahs": 24,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Hasyr",
+    "indonesianTranslation": "Pengusiran"
   },
   {
     "number": 60,
@@ -477,7 +595,9 @@ export const SURAHS = [
     "englishName": "Al-Mumtahana",
     "englishNameTranslation": "She that is to be examined",
     "numberOfAyahs": 13,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Mumtahanah",
+    "indonesianTranslation": "Wanita Yang Diuji"
   },
   {
     "number": 61,
@@ -485,7 +605,9 @@ export const SURAHS = [
     "englishName": "As-Saff",
     "englishNameTranslation": "The Ranks",
     "numberOfAyahs": 14,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "As-Saff",
+    "indonesianTranslation": "Barisan"
   },
   {
     "number": 62,
@@ -493,7 +615,9 @@ export const SURAHS = [
     "englishName": "Al-Jumu'a",
     "englishNameTranslation": "Friday",
     "numberOfAyahs": 11,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Jumu'ah",
+    "indonesianTranslation": "Jumat"
   },
   {
     "number": 63,
@@ -501,7 +625,9 @@ export const SURAHS = [
     "englishName": "Al-Munaafiqoon",
     "englishNameTranslation": "The Hypocrites",
     "numberOfAyahs": 11,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Munafiqun",
+    "indonesianTranslation": "Orang-Orang Munafik"
   },
   {
     "number": 64,
@@ -509,7 +635,9 @@ export const SURAHS = [
     "englishName": "At-Taghaabun",
     "englishNameTranslation": "Mutual Disillusion",
     "numberOfAyahs": 18,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "At-Tagabun",
+    "indonesianTranslation": "Pengungkapan Kesalahan"
   },
   {
     "number": 65,
@@ -517,7 +645,9 @@ export const SURAHS = [
     "englishName": "At-Talaaq",
     "englishNameTranslation": "Divorce",
     "numberOfAyahs": 12,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "At-Talaq",
+    "indonesianTranslation": "Talak"
   },
   {
     "number": 66,
@@ -525,7 +655,9 @@ export const SURAHS = [
     "englishName": "At-Tahrim",
     "englishNameTranslation": "The Prohibition",
     "numberOfAyahs": 12,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "At-Tahrim",
+    "indonesianTranslation": "Pengharaman"
   },
   {
     "number": 67,
@@ -533,7 +665,9 @@ export const SURAHS = [
     "englishName": "Al-Mulk",
     "englishNameTranslation": "The Sovereignty",
     "numberOfAyahs": 30,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Mulk",
+    "indonesianTranslation": "Kerajaan"
   },
   {
     "number": 68,
@@ -541,7 +675,9 @@ export const SURAHS = [
     "englishName": "Al-Qalam",
     "englishNameTranslation": "The Pen",
     "numberOfAyahs": 52,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Qalam",
+    "indonesianTranslation": "Pena"
   },
   {
     "number": 69,
@@ -549,7 +685,9 @@ export const SURAHS = [
     "englishName": "Al-Haaqqa",
     "englishNameTranslation": "The Reality",
     "numberOfAyahs": 52,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Haqqah",
+    "indonesianTranslation": "Hari Kiamat"
   },
   {
     "number": 70,
@@ -557,7 +695,9 @@ export const SURAHS = [
     "englishName": "Al-Ma'aarij",
     "englishNameTranslation": "The Ascending Stairways",
     "numberOfAyahs": 44,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Ma'arij",
+    "indonesianTranslation": "Tempat Naik"
   },
   {
     "number": 71,
@@ -565,7 +705,9 @@ export const SURAHS = [
     "englishName": "Nooh",
     "englishNameTranslation": "Noah",
     "numberOfAyahs": 28,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Nuh",
+    "indonesianTranslation": "Nuh"
   },
   {
     "number": 72,
@@ -573,7 +715,9 @@ export const SURAHS = [
     "englishName": "Al-Jinn",
     "englishNameTranslation": "The Jinn",
     "numberOfAyahs": 28,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Jinn",
+    "indonesianTranslation": "Jin"
   },
   {
     "number": 73,
@@ -581,7 +725,9 @@ export const SURAHS = [
     "englishName": "Al-Muzzammil",
     "englishNameTranslation": "The Enshrouded One",
     "numberOfAyahs": 20,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Muzzammil",
+    "indonesianTranslation": "Orang Yang Berselimut"
   },
   {
     "number": 74,
@@ -589,7 +735,9 @@ export const SURAHS = [
     "englishName": "Al-Muddaththir",
     "englishNameTranslation": "The Cloaked One",
     "numberOfAyahs": 56,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Muddassir",
+    "indonesianTranslation": "Orang Yang Berkemul"
   },
   {
     "number": 75,
@@ -597,7 +745,9 @@ export const SURAHS = [
     "englishName": "Al-Qiyaama",
     "englishNameTranslation": "The Resurrection",
     "numberOfAyahs": 40,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Qiyamah",
+    "indonesianTranslation": "Hari Kiamat"
   },
   {
     "number": 76,
@@ -605,7 +755,9 @@ export const SURAHS = [
     "englishName": "Al-Insaan",
     "englishNameTranslation": "Man",
     "numberOfAyahs": 31,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Insan",
+    "indonesianTranslation": "Manusia"
   },
   {
     "number": 77,
@@ -613,7 +765,9 @@ export const SURAHS = [
     "englishName": "Al-Mursalaat",
     "englishNameTranslation": "The Emissaries",
     "numberOfAyahs": 50,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Mursalat",
+    "indonesianTranslation": "Malaikat Yang Diutus"
   },
   {
     "number": 78,
@@ -621,7 +775,9 @@ export const SURAHS = [
     "englishName": "An-Naba",
     "englishNameTranslation": "The Announcement",
     "numberOfAyahs": 40,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "An-Naba'",
+    "indonesianTranslation": "Berita Besar"
   },
   {
     "number": 79,
@@ -629,7 +785,9 @@ export const SURAHS = [
     "englishName": "An-Naazi'aat",
     "englishNameTranslation": "Those who drag forth",
     "numberOfAyahs": 46,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "An-Nazi'at",
+    "indonesianTranslation": "Malaikat Yang Mencabut"
   },
   {
     "number": 80,
@@ -637,7 +795,9 @@ export const SURAHS = [
     "englishName": "Abasa",
     "englishNameTranslation": "He frowned",
     "numberOfAyahs": 42,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "'Abasa",
+    "indonesianTranslation": "Bermuka Masam"
   },
   {
     "number": 81,
@@ -645,7 +805,9 @@ export const SURAHS = [
     "englishName": "At-Takwir",
     "englishNameTranslation": "The Overthrowing",
     "numberOfAyahs": 29,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "At-Takwir",
+    "indonesianTranslation": "Penggulungan"
   },
   {
     "number": 82,
@@ -653,7 +815,9 @@ export const SURAHS = [
     "englishName": "Al-Infitaar",
     "englishNameTranslation": "The Cleaving",
     "numberOfAyahs": 19,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Infitar",
+    "indonesianTranslation": "Terbelah"
   },
   {
     "number": 83,
@@ -661,7 +825,9 @@ export const SURAHS = [
     "englishName": "Al-Mutaffifin",
     "englishNameTranslation": "Defrauding",
     "numberOfAyahs": 36,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Mutaffifin",
+    "indonesianTranslation": "Orang-Orang Curang"
   },
   {
     "number": 84,
@@ -669,7 +835,9 @@ export const SURAHS = [
     "englishName": "Al-Inshiqaaq",
     "englishNameTranslation": "The Splitting Open",
     "numberOfAyahs": 25,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Insyiqaq",
+    "indonesianTranslation": "Terbelah"
   },
   {
     "number": 85,
@@ -677,7 +845,9 @@ export const SURAHS = [
     "englishName": "Al-Burooj",
     "englishNameTranslation": "The Constellations",
     "numberOfAyahs": 22,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Buruj",
+    "indonesianTranslation": "Gugusan Bintang"
   },
   {
     "number": 86,
@@ -685,7 +855,9 @@ export const SURAHS = [
     "englishName": "At-Taariq",
     "englishNameTranslation": "The Morning Star",
     "numberOfAyahs": 17,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "At-Tariq",
+    "indonesianTranslation": "Yang Datang Di Malam Hari"
   },
   {
     "number": 87,
@@ -693,7 +865,9 @@ export const SURAHS = [
     "englishName": "Al-A'laa",
     "englishNameTranslation": "The Most High",
     "numberOfAyahs": 19,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-A'la",
+    "indonesianTranslation": "Maha Tinggi"
   },
   {
     "number": 88,
@@ -701,7 +875,9 @@ export const SURAHS = [
     "englishName": "Al-Ghaashiya",
     "englishNameTranslation": "The Overwhelming",
     "numberOfAyahs": 26,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Gasyiyah",
+    "indonesianTranslation": "Hari Kiamat"
   },
   {
     "number": 89,
@@ -709,7 +885,9 @@ export const SURAHS = [
     "englishName": "Al-Fajr",
     "englishNameTranslation": "The Dawn",
     "numberOfAyahs": 30,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Fajr",
+    "indonesianTranslation": "Fajar"
   },
   {
     "number": 90,
@@ -717,7 +895,9 @@ export const SURAHS = [
     "englishName": "Al-Balad",
     "englishNameTranslation": "The City",
     "numberOfAyahs": 20,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Balad",
+    "indonesianTranslation": "Negeri"
   },
   {
     "number": 91,
@@ -725,7 +905,9 @@ export const SURAHS = [
     "englishName": "Ash-Shams",
     "englishNameTranslation": "The Sun",
     "numberOfAyahs": 15,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Asy-Syams",
+    "indonesianTranslation": "Matahari"
   },
   {
     "number": 92,
@@ -733,7 +915,9 @@ export const SURAHS = [
     "englishName": "Al-Lail",
     "englishNameTranslation": "The Night",
     "numberOfAyahs": 21,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Lail",
+    "indonesianTranslation": "Malam"
   },
   {
     "number": 93,
@@ -741,7 +925,9 @@ export const SURAHS = [
     "englishName": "Ad-Dhuhaa",
     "englishNameTranslation": "The Morning Hours",
     "numberOfAyahs": 11,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Ad-Duha",
+    "indonesianTranslation": "Duha"
   },
   {
     "number": 94,
@@ -749,7 +935,9 @@ export const SURAHS = [
     "englishName": "Ash-Sharh",
     "englishNameTranslation": "The Consolation",
     "numberOfAyahs": 8,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Insyirah",
+    "indonesianTranslation": "Lapang"
   },
   {
     "number": 95,
@@ -757,7 +945,9 @@ export const SURAHS = [
     "englishName": "At-Tin",
     "englishNameTranslation": "The Fig",
     "numberOfAyahs": 8,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "At-Tin",
+    "indonesianTranslation": "Buah Tin"
   },
   {
     "number": 96,
@@ -765,7 +955,9 @@ export const SURAHS = [
     "englishName": "Al-Alaq",
     "englishNameTranslation": "The Clot",
     "numberOfAyahs": 19,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-'Alaq",
+    "indonesianTranslation": "Segumpal Darah"
   },
   {
     "number": 97,
@@ -773,7 +965,9 @@ export const SURAHS = [
     "englishName": "Al-Qadr",
     "englishNameTranslation": "The Power, Fate",
     "numberOfAyahs": 5,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Qadr",
+    "indonesianTranslation": "Kemuliaan"
   },
   {
     "number": 98,
@@ -781,7 +975,9 @@ export const SURAHS = [
     "englishName": "Al-Bayyina",
     "englishNameTranslation": "The Evidence",
     "numberOfAyahs": 8,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Al-Bayyinah",
+    "indonesianTranslation": "Bukti Nyata"
   },
   {
     "number": 99,
@@ -789,7 +985,9 @@ export const SURAHS = [
     "englishName": "Az-Zalzala",
     "englishNameTranslation": "The Earthquake",
     "numberOfAyahs": 8,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "Az-Zalzalah",
+    "indonesianTranslation": "Guncangan"
   },
   {
     "number": 100,
@@ -797,7 +995,9 @@ export const SURAHS = [
     "englishName": "Al-Aadiyaat",
     "englishNameTranslation": "The Chargers",
     "numberOfAyahs": 11,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-'Adiyat",
+    "indonesianTranslation": "Kuda Yang Berlari Kencang"
   },
   {
     "number": 101,
@@ -805,7 +1005,9 @@ export const SURAHS = [
     "englishName": "Al-Qaari'a",
     "englishNameTranslation": "The Calamity",
     "numberOfAyahs": 11,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Qari'ah",
+    "indonesianTranslation": "Hari Kiamat"
   },
   {
     "number": 102,
@@ -813,7 +1015,9 @@ export const SURAHS = [
     "englishName": "At-Takaathur",
     "englishNameTranslation": "Competition",
     "numberOfAyahs": 8,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "At-Takasur",
+    "indonesianTranslation": "Bermegah-Megahan"
   },
   {
     "number": 103,
@@ -821,7 +1025,9 @@ export const SURAHS = [
     "englishName": "Al-Asr",
     "englishNameTranslation": "The Declining Day, Epoch",
     "numberOfAyahs": 3,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-'Asr",
+    "indonesianTranslation": "Masa"
   },
   {
     "number": 104,
@@ -829,7 +1035,9 @@ export const SURAHS = [
     "englishName": "Al-Humaza",
     "englishNameTranslation": "The Traducer",
     "numberOfAyahs": 9,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Humazah",
+    "indonesianTranslation": "Pengumpat"
   },
   {
     "number": 105,
@@ -837,7 +1045,9 @@ export const SURAHS = [
     "englishName": "Al-Fil",
     "englishNameTranslation": "The Elephant",
     "numberOfAyahs": 5,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Fil",
+    "indonesianTranslation": "Gajah"
   },
   {
     "number": 106,
@@ -845,7 +1055,9 @@ export const SURAHS = [
     "englishName": "Quraish",
     "englishNameTranslation": "Quraysh",
     "numberOfAyahs": 4,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Quraisy",
+    "indonesianTranslation": "Quraisy"
   },
   {
     "number": 107,
@@ -853,7 +1065,9 @@ export const SURAHS = [
     "englishName": "Al-Maa'un",
     "englishNameTranslation": "Almsgiving",
     "numberOfAyahs": 7,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Ma'un",
+    "indonesianTranslation": "Barang Yang Berguna"
   },
   {
     "number": 108,
@@ -861,7 +1075,9 @@ export const SURAHS = [
     "englishName": "Al-Kawthar",
     "englishNameTranslation": "Abundance",
     "numberOfAyahs": 3,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Kausar",
+    "indonesianTranslation": "Pemberian Yang Banyak"
   },
   {
     "number": 109,
@@ -869,7 +1085,9 @@ export const SURAHS = [
     "englishName": "Al-Kaafiroon",
     "englishNameTranslation": "The Disbelievers",
     "numberOfAyahs": 6,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Kafirun",
+    "indonesianTranslation": "Orang-Orang kafir"
   },
   {
     "number": 110,
@@ -877,7 +1095,9 @@ export const SURAHS = [
     "englishName": "An-Nasr",
     "englishNameTranslation": "Divine Support",
     "numberOfAyahs": 3,
-    "revelationType": "Medinan"
+    "revelationType": "Medinan",
+    "indonesianName": "An-Nasr",
+    "indonesianTranslation": "Pertolongan"
   },
   {
     "number": 111,
@@ -885,7 +1105,9 @@ export const SURAHS = [
     "englishName": "Al-Masad",
     "englishNameTranslation": "The Palm Fibre",
     "numberOfAyahs": 5,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Lahab",
+    "indonesianTranslation": "Api Yang Bergejolak"
   },
   {
     "number": 112,
@@ -893,7 +1115,9 @@ export const SURAHS = [
     "englishName": "Al-Ikhlaas",
     "englishNameTranslation": "Sincerity",
     "numberOfAyahs": 4,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Ikhlas",
+    "indonesianTranslation": "Ikhlas"
   },
   {
     "number": 113,
@@ -901,7 +1125,9 @@ export const SURAHS = [
     "englishName": "Al-Falaq",
     "englishNameTranslation": "The Dawn",
     "numberOfAyahs": 5,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "Al-Falaq",
+    "indonesianTranslation": "Subuh"
   },
   {
     "number": 114,
@@ -909,6 +1135,8 @@ export const SURAHS = [
     "englishName": "An-Naas",
     "englishNameTranslation": "Mankind",
     "numberOfAyahs": 6,
-    "revelationType": "Meccan"
+    "revelationType": "Meccan",
+    "indonesianName": "An-Nas",
+    "indonesianTranslation": "Manusia"
   }
 ];

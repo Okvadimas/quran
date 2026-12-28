@@ -14,6 +14,8 @@ const DEFAULT_PREFS = {
   showAllTafsir: false,
   fontFamily: 'sans',
   fontSizeIndex: 0,
+  showSurahSidebar: true,
+  showChatSidebar: true,
 };
 
 function loadReadingPrefs() {
@@ -33,6 +35,10 @@ function loadReadingPrefs() {
         Number.isInteger(parsed.fontSizeIndex) && parsed.fontSizeIndex >= 0 && parsed.fontSizeIndex < FONT_SIZES.length
           ? parsed.fontSizeIndex
           : DEFAULT_PREFS.fontSizeIndex,
+      showSurahSidebar:
+        typeof parsed.showSurahSidebar === 'boolean' ? parsed.showSurahSidebar : DEFAULT_PREFS.showSurahSidebar,
+      showChatSidebar:
+        typeof parsed.showChatSidebar === 'boolean' ? parsed.showChatSidebar : DEFAULT_PREFS.showChatSidebar,
     };
   } catch {
     return DEFAULT_PREFS;
@@ -97,12 +103,24 @@ function groupVersesIntoParagraphs(verses) {
   return groups;
 }
 
-function formatRevelationType(rawType) {
-  if (!rawType) return '';
-  const lower = String(rawType).toLowerCase();
-  if (lower === 'meccan' || lower === 'mekah' || lower === 'makkiyah') return 'Makkiyah';
-  if (lower === 'medinan' || lower === 'madinah' || lower === 'madaniyah') return 'Madaniyah';
-  return rawType;
+function neutralizeIntroText(raw) {
+  if (!raw || typeof raw !== 'string') return '';
+  return raw
+    .replace(/,?\s*termasuk golongan\s+(?:surat-surat|surah-surah|surat|surah)\s+(?:Makkiyyah|Makkiyah|Madaniyyah|Madaniyah)/gi, '')
+    .replace(/\b(?:Makkiyyah|Makkiyah|Madaniyyah|Madaniyah)\b/gi, '')
+    .replace(/\bAl[- ]?Qur'?an\b/gi, 'kitab ini')
+    .replace(/\b(?:Surat-surat|Surah-surah)\b/g, 'Bab-bab')
+    .replace(/\b(?:surat-surat|surah-surah)\b/g, 'bab-bab')
+    .replace(/\b(?:Surat|Surah)\b/g, 'Bab')
+    .replace(/\b(?:surat|surah)\b/g, 'bab')
+    .replace(/\bAyat-ayat\b/g, 'Bait-bait')
+    .replace(/\bayat-ayat\b/g, 'bait-bait')
+    .replace(/\bAyat\b/g, 'Bait')
+    .replace(/\bayat\b/g, 'bait')
+    .replace(/\s+([,.;:])/g, '$1')
+    .replace(/,\s*\./g, '.')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
 }
 
 function ToggleSwitch({ id, checked, onToggle, label, compact = false }) {
@@ -149,7 +167,7 @@ function TafsirBody({ text, loading, error, onRetry }) {
   if (loading) {
     return (
       <p className="text-sm font-jakarta" style={{ color: 'var(--r-muted)' }}>
-        Memuat tafsir Kemenag RI...
+        Memuat catatan...
       </p>
     );
   }
@@ -179,7 +197,7 @@ function TafsirBody({ text, loading, error, onRetry }) {
   if (!text) {
     return (
       <p className="text-sm font-jakarta" style={{ color: 'var(--r-muted)' }}>
-        Tafsir untuk ayat ini belum tersedia.
+        Catatan untuk bait ini belum tersedia.
       </p>
     );
   }
@@ -205,7 +223,6 @@ export default function ReadingMode({
   setSelectedSurah,
   surahVerses = [],
   surahMeta = null,
-  activeDataSource = 'kemenag',
   loading = false,
   error = null,
   onRetryFetch,
@@ -287,7 +304,7 @@ export default function ReadingMode({
     } catch (err) {
       console.error('Fetch tafsir error:', err);
       if (activeSurahRef.current === surahNum) {
-        setTafsirError('Gagal memuat tafsir. Periksa koneksi internet Anda lalu coba lagi.');
+        setTafsirError('Gagal memuat catatan. Periksa koneksi internet Anda lalu coba lagi.');
       }
     } finally {
       if (activeSurahRef.current === surahNum) {
@@ -369,6 +386,14 @@ export default function ReadingMode({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [settingsOpen]);
 
+  // Set neutral browser tab title while in Reading Mode
+  useEffect(() => {
+    document.title = 'Catatan Bacaan';
+    return () => {
+      document.title = 'Soul of Quran';
+    };
+  }, []);
+
   // Escape closes overlay chat (mobile/tablet), drawer, and settings popover
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -404,11 +429,10 @@ export default function ReadingMode({
   );
 
   const displaySurah = useMemo(() => {
-    const namaLatin = surahMeta?.namaLatin || fallbackSurah.englishName;
-    const arti = surahMeta?.arti || fallbackSurah.englishNameTranslation;
-    const tempatTurun = formatRevelationType(surahMeta?.tempatTurun || fallbackSurah.revelationType);
+    const namaLatin = surahMeta?.namaLatin || fallbackSurah.indonesianName || fallbackSurah.englishName;
+    const arti = surahMeta?.arti || fallbackSurah.indonesianTranslation || fallbackSurah.englishNameTranslation;
     const jumlahAyat = surahMeta?.jumlahAyat || fallbackSurah.numberOfAyahs;
-    return { namaLatin, arti, tempatTurun, jumlahAyat };
+    return { namaLatin, arti, jumlahAyat };
   }, [surahMeta, fallbackSurah]);
 
   const prevSurah = useMemo(
@@ -425,6 +449,8 @@ export default function ReadingMode({
     if (!q) return SURAHS;
     return SURAHS.filter(
       (s) =>
+        (s.indonesianTranslation || '').toLowerCase().includes(q) ||
+        (s.indonesianName || '').toLowerCase().includes(q) ||
         s.englishName.toLowerCase().includes(q) ||
         s.englishNameTranslation.toLowerCase().includes(q) ||
         String(s.number).includes(q)
@@ -592,18 +618,22 @@ export default function ReadingMode({
     ensureTafsirLoaded,
   ]);
 
+  const neutralizedDescription = useMemo(
+    () => neutralizeIntroText(surahMeta?.deskripsi || ''),
+    [surahMeta?.deskripsi]
+  );
+
   const descriptionParagraphs = useMemo(() => {
-    const raw = surahMeta?.deskripsi || '';
-    if (!raw) return [];
-    return raw
+    if (!neutralizedDescription) return [];
+    return neutralizedDescription
       .split(/\n+/)
       .map((p) => p.trim())
       .filter(Boolean);
-  }, [surahMeta?.deskripsi]);
+  }, [neutralizedDescription]);
 
   const isLongDescription = useMemo(
-    () => descriptionParagraphs.length > 1 || (surahMeta?.deskripsi || '').length > 155,
-    [descriptionParagraphs, surahMeta?.deskripsi]
+    () => descriptionParagraphs.length > 1 || neutralizedDescription.length > 155,
+    [descriptionParagraphs, neutralizedDescription]
   );
 
   return (
@@ -659,15 +689,18 @@ export default function ReadingMode({
               }}
               aria-haspopup="dialog"
               aria-expanded={drawerOpen}
-              className="lg:hidden min-h-[38px] min-w-0 px-2.5 rounded-lg border inline-flex items-center gap-1 text-xs font-medium transition-colors hover:opacity-85"
+              className="lg:hidden shrink-0 min-h-[38px] px-2.5 rounded-lg border inline-flex items-center gap-1 text-xs font-medium transition-colors hover:opacity-85"
               style={{
                 borderColor: 'var(--r-border)',
                 color: 'var(--r-text)',
                 backgroundColor: 'var(--r-surface)',
               }}
             >
-              <span className="truncate max-w-[115px]">
-                {selectedSurah}. {displaySurah.namaLatin}
+              <span className="sm:hidden whitespace-nowrap">
+                Bab {selectedSurah}
+              </span>
+              <span className="hidden sm:inline truncate max-w-[160px]">
+                {selectedSurah}. {displaySurah.arti}
               </span>
               <svg
                 width="14"
@@ -686,34 +719,34 @@ export default function ReadingMode({
               </svg>
             </button>
 
-            {/* Desktop active surah indicator */}
+            {/* Desktop active chapter indicator */}
             <span
               className="hidden lg:inline-block text-sm font-semibold pl-2 truncate"
               style={{ color: 'var(--r-text)' }}
             >
-              QS. {selectedSurah}. {displaySurah.namaLatin}
+              {selectedSurah}. {displaySurah.arti}
             </span>
           </div>
 
-          {/* Right cluster: Quick Arab toggle, Quick Tafsir toggle (sm+), mobile Tanya button, Settings popover */}
+          {/* Right cluster: Quick original text toggle, Quick notes toggle (sm+), mobile Asisten button, Settings popover */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => updatePref('showAllArabic', !prefs.showAllArabic)}
               aria-pressed={prefs.showAllArabic}
-              className="min-h-[40px] px-2.5 sm:px-3 rounded-lg border text-xs sm:text-sm font-medium transition-colors"
+              className="hidden sm:inline-flex items-center min-h-[40px] px-3 rounded-lg border text-xs sm:text-sm font-medium transition-colors"
               style={{
                 borderColor: prefs.showAllArabic ? 'var(--r-accent)' : 'var(--r-border)',
                 backgroundColor: prefs.showAllArabic ? 'var(--r-accent-soft)' : 'transparent',
                 color: prefs.showAllArabic ? 'var(--r-accent)' : 'var(--r-text)',
               }}
-              title="Tampilkan atau sembunyikan seluruh ayat Arab"
+              title="Tampilkan atau sembunyikan seluruh teks asli"
             >
               <span className="hidden md:inline">
-                {prefs.showAllArabic ? 'Sembunyikan Arab' : 'Tampilkan Arab'}
+                {prefs.showAllArabic ? 'Tutup Teks Asli' : 'Teks Asli'}
               </span>
               <span className="md:hidden">
-                {prefs.showAllArabic ? 'Tutup Arab' : 'Arab'}
+                {prefs.showAllArabic ? 'Tutup' : 'Asli'}
               </span>
             </button>
 
@@ -727,9 +760,9 @@ export default function ReadingMode({
                 backgroundColor: prefs.showAllTafsir ? 'var(--r-accent-soft)' : 'transparent',
                 color: prefs.showAllTafsir ? 'var(--r-accent)' : 'var(--r-text)',
               }}
-              title="Tampilkan atau sembunyikan seluruh tafsir Kemenag RI"
+              title="Tampilkan atau sembunyikan seluruh catatan"
             >
-              {prefs.showAllTafsir ? 'Tutup Tafsir' : 'Tafsir'}
+              {prefs.showAllTafsir ? 'Tutup Catatan' : 'Catatan'}
             </button>
 
             <button
@@ -746,9 +779,9 @@ export default function ReadingMode({
                 backgroundColor: 'var(--r-accent-soft)',
                 color: 'var(--r-accent)',
               }}
-              title="Tanya seputar Al-Qur'an dan cari rujukan ayat"
+              title="Buka panel asisten"
             >
-              Tanya
+              Asisten
             </button>
 
             <div className="relative" ref={settingsContainerRef}>
@@ -854,7 +887,7 @@ export default function ReadingMode({
                       </div>
                       <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Pilih gaya teks">
                         {[
-                          { id: 'verse', label: 'Per Ayat' },
+                          { id: 'verse', label: 'Per Bait' },
                           { id: 'paragraph', label: 'Paragraf' },
                         ].map((item) => {
                           const active = prefs.layout === item.id;
@@ -878,26 +911,45 @@ export default function ReadingMode({
                       </div>
                     </div>
 
-                    {/* Toggle Arab, Latin, Tafsir */}
+                    {/* Toggle Teks Asli, Transliterasi, Catatan */}
                     <div className="pt-2.5 border-t space-y-2.5" style={{ borderColor: 'var(--r-border)' }}>
                       <ToggleSwitch
                         id="reading-toggle-all-arabic"
                         checked={prefs.showAllArabic}
                         onToggle={() => updatePref('showAllArabic', !prefs.showAllArabic)}
-                        label="Tampilkan Semua Arab"
+                        label="Tampilkan Semua Teks Asli"
                       />
                       <ToggleSwitch
                         id="reading-toggle-latin"
                         checked={prefs.showLatin}
                         onToggle={() => updatePref('showLatin', !prefs.showLatin)}
-                        label="Sertakan Latin saat Arab dibuka"
+                        label="Sertakan Transliterasi"
                         compact
                       />
                       <ToggleSwitch
                         id="reading-toggle-all-tafsir"
                         checked={prefs.showAllTafsir}
                         onToggle={handleToggleGlobalTafsir}
-                        label="Tampilkan Semua Tafsir"
+                        label="Tampilkan Semua Catatan"
+                      />
+                    </div>
+
+                    {/* Toggle Panel Samping (Desktop) */}
+                    <div className="hidden lg:block pt-2.5 border-t space-y-2.5" style={{ borderColor: 'var(--r-border)' }}>
+                      <div className="text-xs font-medium" style={{ color: 'var(--r-muted)' }}>
+                        Panel Samping
+                      </div>
+                      <ToggleSwitch
+                        id="reading-toggle-surah-sidebar"
+                        checked={prefs.showSurahSidebar}
+                        onToggle={() => updatePref('showSurahSidebar', !prefs.showSurahSidebar)}
+                        label="Daftar Bab"
+                      />
+                      <ToggleSwitch
+                        id="reading-toggle-chat-sidebar"
+                        checked={prefs.showChatSidebar}
+                        onToggle={() => updatePref('showChatSidebar', !prefs.showChatSidebar)}
+                        label="Panel Asisten"
                       />
                     </div>
 
@@ -991,7 +1043,11 @@ export default function ReadingMode({
         <div
           className={`${
             drawerOpen ? 'fixed inset-0 z-50 flex' : 'hidden'
-          } lg:static lg:inset-auto lg:z-auto lg:flex lg:w-[270px] xl:w-[300px] 2xl:w-[330px] lg:shrink-0 lg:h-full`}
+          } ${
+            prefs.showSurahSidebar
+              ? 'lg:static lg:inset-auto lg:z-auto lg:flex lg:w-[270px] xl:w-[300px] 2xl:w-[330px] lg:shrink-0 lg:h-full'
+              : 'lg:hidden'
+          }`}
         >
           {drawerOpen && (
             <div
@@ -1005,7 +1061,7 @@ export default function ReadingMode({
             />
           )}
           <aside
-            aria-label="Daftar surah"
+            aria-label="Daftar bab"
             className="relative z-10 w-[85vw] max-w-xs h-full lg:w-full lg:max-w-none border-r flex flex-col"
             style={{
               backgroundColor: 'var(--r-surface-elevated)',
@@ -1016,7 +1072,7 @@ export default function ReadingMode({
             <div className="p-3 border-b shrink-0 space-y-2" style={{ borderColor: 'var(--r-border)' }}>
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wide m-0" style={{ color: 'var(--r-muted)' }}>
-                  Daftar Surah
+                  Daftar Bab
                 </h2>
                 <div className="flex items-center gap-2">
                   <span className="text-[11px] tabular-nums" style={{ color: 'var(--r-muted)' }}>
@@ -1028,7 +1084,7 @@ export default function ReadingMode({
                       setDrawerOpen(false);
                       openSurahButtonRef.current?.focus();
                     }}
-                    aria-label="Tutup daftar surah"
+                    aria-label="Tutup daftar bab"
                     className="lg:hidden min-h-[32px] px-2 rounded-md text-xs font-medium hover:opacity-80"
                     style={{ color: 'var(--r-muted)' }}
                   >
@@ -1037,7 +1093,7 @@ export default function ReadingMode({
                 </div>
               </div>
               <label htmlFor="reading-surah-search" className="sr-only">
-                Cari nama atau nomor surah
+                Cari bab atau nomor
               </label>
               <input
                 ref={drawerSearchInputRef}
@@ -1046,7 +1102,7 @@ export default function ReadingMode({
                 autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari surah atau nomor..."
+                placeholder="Cari bab atau nomor..."
                 className="w-full min-h-[38px] px-3 rounded-lg border text-xs sm:text-sm"
                 style={{
                   backgroundColor: 'var(--r-bg)',
@@ -1060,6 +1116,8 @@ export default function ReadingMode({
               <ul className="flex-1 overflow-y-auto divide-y m-0 p-0 list-none" style={{ borderColor: 'var(--r-border)' }}>
                 {filteredSurahs.map((s) => {
                   const isCurrent = s.number === selectedSurah;
+                  const chapterTitle = s.indonesianTranslation || s.englishNameTranslation;
+                  const chapterSub = s.indonesianName || s.englishName;
                   return (
                     <li key={s.number} style={{ borderColor: 'var(--r-border)' }}>
                       <button
@@ -1076,10 +1134,10 @@ export default function ReadingMode({
                             className="text-xs sm:text-[13px] font-semibold truncate"
                             style={{ color: isCurrent ? 'var(--r-accent)' : 'var(--r-text)' }}
                           >
-                            {s.number}. {s.englishName}
+                            {s.number}. {chapterTitle}
                           </div>
                           <div className="text-[11px] truncate" style={{ color: 'var(--r-muted)' }}>
-                            {s.englishNameTranslation} · {formatRevelationType(s.revelationType)} · {s.numberOfAyahs} ayat
+                            {chapterSub} · {s.numberOfAyahs} bait
                           </div>
                         </div>
                         {isCurrent && (
@@ -1097,17 +1155,45 @@ export default function ReadingMode({
               </ul>
             ) : (
               <div className="px-4 py-8 text-center text-xs sm:text-sm" style={{ color: 'var(--r-muted)' }}>
-                Tidak ada surah yang cocok dengan pencarian &quot;{searchQuery}&quot;.
+                Tidak ada bab yang cocok dengan pencarian &quot;{searchQuery}&quot;.
               </div>
             )}
           </aside>
         </div>
 
-        {/* CENTER PANE: Independently scrollable reading content */}
-        <div
-          ref={centerPaneRef}
-          className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto relative flex flex-col"
-        >
+        {/* CENTER PANE WRAPPER: keeps edge pull-tabs pinned outside scroll area */}
+        <div className="relative flex-1 min-w-0 lg:h-full flex flex-col">
+          {/* Desktop left edge tag (Daftar Bab) */}
+          <button
+            type="button"
+            onClick={() => updatePref('showSurahSidebar', !prefs.showSurahSidebar)}
+            aria-expanded={prefs.showSurahSidebar}
+            title={prefs.showSurahSidebar ? 'Tutup Daftar Bab' : 'Buka Daftar Bab'}
+            className="hidden lg:inline-flex reading-edge-tab reading-edge-tab-left items-center justify-center text-[11px] font-semibold tracking-wider select-none"
+          >
+            <span className="reading-edge-tab-flip">
+              {prefs.showSurahSidebar ? 'Tutup' : 'Buka Bab'}
+            </span>
+          </button>
+
+          {/* Desktop right edge tag (Panel Asisten) */}
+          <button
+            type="button"
+            onClick={() => updatePref('showChatSidebar', !prefs.showChatSidebar)}
+            aria-expanded={prefs.showChatSidebar}
+            title={prefs.showChatSidebar ? 'Tutup Panel Asisten' : 'Buka Panel Asisten'}
+            className="hidden lg:inline-flex reading-edge-tab reading-edge-tab-right items-center justify-center text-[11px] font-semibold tracking-wider select-none"
+          >
+            <span>
+              {prefs.showChatSidebar ? 'Tutup' : 'Buka Asisten'}
+            </span>
+          </button>
+
+          {/* Independently scrollable reading content */}
+          <div
+            ref={centerPaneRef}
+            className="flex-1 min-w-0 lg:h-full lg:overflow-y-auto relative flex flex-col"
+          >
           {/* 2px sticky reading progress bar inside center pane */}
           <div
             className="sticky top-0 left-0 right-0 h-[2px] z-20 pointer-events-none shrink-0"
@@ -1120,21 +1206,21 @@ export default function ReadingMode({
           </div>
 
           {/* Main reading content */}
-          <main className="flex-1 w-full px-5 sm:px-8 lg:px-10 pt-8 pb-16">
+          <main className="flex-1 w-full px-5 sm:px-8 lg:px-12 pt-8 pb-16">
         <article className="max-w-[68ch] mx-auto">
-          {/* Editorial Surah Header */}
+          {/* Editorial Chapter Header */}
           <header className="text-center pb-8 mb-10 border-b" style={{ borderColor: 'var(--r-border)' }}>
             <p className="text-xs font-semibold tracking-wide mb-2" style={{ color: 'var(--r-accent)' }}>
-              Surah ke-{selectedSurah}
+              Bab {selectedSurah}
             </p>
             <h1
-              className={`text-3xl sm:text-4xl font-semibold tracking-tight mb-2 ${fontClass}`}
+              className={`text-2xl sm:text-4xl font-semibold tracking-tight mb-2 ${fontClass}`}
               style={{ color: 'var(--r-text)' }}
             >
-              {displaySurah.namaLatin}
+              {displaySurah.arti}
             </h1>
             <p className="text-sm mb-3" style={{ color: 'var(--r-muted)' }}>
-              {displaySurah.arti} · {displaySurah.tempatTurun} · {displaySurah.jumlahAyat} Ayat
+              {displaySurah.namaLatin} · {displaySurah.jumlahAyat} bait
             </p>
             {descriptionParagraphs.length > 0 && (
               <div className={`w-full text-left mt-3 ${fontClass}`}>
@@ -1184,7 +1270,7 @@ export default function ReadingMode({
           {loading ? (
             <div className="py-16 text-center">
               <p className="text-sm font-medium" style={{ color: 'var(--r-muted)' }}>
-                Memuat terjemahan surah {displaySurah.namaLatin}...
+                Memuat bab {displaySurah.arti}...
               </p>
             </div>
           ) : error ? (
@@ -1214,7 +1300,7 @@ export default function ReadingMode({
               style={{ backgroundColor: 'var(--r-surface)', borderColor: 'var(--r-border)' }}
             >
               <p className="text-sm" style={{ color: 'var(--r-muted)' }}>
-                Belum ada ayat yang dapat ditampilkan untuk surah ini.
+                Belum ada bait yang dapat ditampilkan untuk bab ini.
               </p>
               {onRetryFetch && (
                 <button
@@ -1298,8 +1384,8 @@ export default function ReadingMode({
                               aria-expanded={isArabicOpen}
                               aria-label={
                                 isArabicOpen
-                                  ? `Sembunyikan teks Arab ayat ${num}`
-                                  : `Lihat teks Arab ayat ${num}`
+                                  ? `Sembunyikan teks asli bait ${num}`
+                                  : `Lihat teks asli bait ${num}`
                               }
                               className="reading-verse-action min-h-[36px] sm:min-h-[30px] px-2.5 rounded-md border text-xs font-medium font-jakarta"
                               style={{
@@ -1308,7 +1394,7 @@ export default function ReadingMode({
                                 color: isArabicOpen ? 'var(--r-accent)' : 'var(--r-muted)',
                               }}
                             >
-                              {isArabicOpen ? 'Tutup Arab' : 'Lihat Arab'}
+                              {isArabicOpen ? 'Tutup Teks Asli' : 'Teks Asli'}
                             </button>
                           )}
 
@@ -1319,8 +1405,8 @@ export default function ReadingMode({
                               aria-expanded={isTafsirOpen}
                               aria-label={
                                 isTafsirOpen
-                                  ? `Sembunyikan tafsir ayat ${num}`
-                                  : `Lihat tafsir ayat ${num}`
+                                  ? `Sembunyikan catatan bait ${num}`
+                                  : `Lihat catatan bait ${num}`
                               }
                               className="reading-verse-action min-h-[36px] sm:min-h-[30px] px-2.5 rounded-md border text-xs font-medium font-jakarta"
                               style={{
@@ -1329,7 +1415,7 @@ export default function ReadingMode({
                                 color: isTafsirOpen ? 'var(--r-accent)' : 'var(--r-muted)',
                               }}
                             >
-                              {isTafsirOpen ? 'Tutup Tafsir' : 'Lihat Tafsir'}
+                              {isTafsirOpen ? 'Tutup Catatan' : 'Lihat Catatan'}
                             </button>
                           )}
                         </div>
@@ -1348,7 +1434,7 @@ export default function ReadingMode({
                               className="text-xs font-semibold font-jakarta"
                               style={{ color: 'var(--r-accent)' }}
                             >
-                              Tafsir Ayat {num} · Kemenag RI
+                              Catatan Bait {num}
                             </span>
                             {!prefs.showAllTafsir && (
                               <button
@@ -1394,7 +1480,7 @@ export default function ReadingMode({
                         className="text-xs font-medium font-jakarta mb-2"
                         style={{ color: 'var(--r-muted)' }}
                       >
-                        Ruku&apos; {rukuIndex} · Ayat {group[0].numberInSurah} - {group[group.length - 1].numberInSurah}
+                        Bagian {rukuIndex} · Bait {group[0].numberInSurah} - {group[group.length - 1].numberInSurah}
                       </div>
                     )}
 
@@ -1441,7 +1527,7 @@ export default function ReadingMode({
                                 type="button"
                                 onClick={() => handleClickProseVerse(pIdx, num)}
                                 aria-expanded={isSelected}
-                                aria-label={`Buka rincian ayat ${num}`}
+                                aria-label={`Buka rincian bait ${num}`}
                                 className="inline-flex items-center justify-center align-super text-[11px] font-semibold font-jakarta mr-1 px-1.5 min-w-[22px] min-h-[22px] rounded transition-colors scroll-mt-24"
                                 style={{
                                   color: isSelected ? 'var(--r-accent-fg)' : 'var(--r-accent)',
@@ -1483,7 +1569,7 @@ export default function ReadingMode({
                               className="text-xs font-semibold font-jakarta"
                               style={{ color: 'var(--r-accent)' }}
                             >
-                              Ayat {activeVerse.numberInSurah}
+                              Bait {activeVerse.numberInSurah}
                             </span>
                             {!prefs.showAllTafsir && (
                               <button
@@ -1499,7 +1585,7 @@ export default function ReadingMode({
                                   color: activePanel.showTafsir ? 'var(--r-accent)' : 'var(--r-text)',
                                 }}
                               >
-                                Tafsir
+                                Catatan
                               </button>
                             )}
                             {!prefs.showAllArabic && (
@@ -1516,7 +1602,7 @@ export default function ReadingMode({
                                   color: activePanel.showArabic ? 'var(--r-accent)' : 'var(--r-text)',
                                 }}
                               >
-                                Teks Arab
+                                Teks Asli
                               </button>
                             )}
                           </div>
@@ -1563,7 +1649,7 @@ export default function ReadingMode({
                               className="text-xs font-semibold font-jakarta mb-2"
                               style={{ color: 'var(--r-muted)' }}
                             >
-                              Tafsir Kemenag RI
+                              Catatan
                             </div>
                             <TafsirBody
                               text={tafsirMap[activeVerse.numberInSurah]}
@@ -1589,13 +1675,13 @@ export default function ReadingMode({
                           className="text-xs font-semibold font-jakarta"
                           style={{ color: 'var(--r-accent)' }}
                         >
-                          Tafsir Ayat {group[0].numberInSurah}
-                          {group.length > 1 ? ` sampai ${group[group.length - 1].numberInSurah}` : ''} · Kemenag RI
+                          Catatan Bait {group[0].numberInSurah}
+                          {group.length > 1 ? ` - ${group[group.length - 1].numberInSurah}` : ''}
                         </div>
 
                         {tafsirLoading && Object.keys(tafsirMap).length === 0 ? (
                           <p className="text-sm font-jakarta m-0" style={{ color: 'var(--r-muted)' }}>
-                            Memuat tafsir Kemenag RI...
+                            Memuat catatan...
                           </p>
                         ) : tafsirError ? (
                           <TafsirBody
@@ -1611,7 +1697,7 @@ export default function ReadingMode({
                                 className="text-xs font-semibold font-jakarta"
                                 style={{ color: 'var(--r-muted)' }}
                               >
-                                Ayat {v.numberInSurah}
+                                Bait {v.numberInSurah}
                               </div>
                               <TafsirBody
                                 text={tafsirMap[v.numberInSurah]}
@@ -1630,9 +1716,9 @@ export default function ReadingMode({
             </div>
           )}
 
-          {/* Bottom Surah Navigation */}
+          {/* Bottom Chapter Navigation */}
           <nav
-            aria-label="Navigasi surah"
+            aria-label="Navigasi bab"
             className="mt-14 pt-8 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
             style={{ borderColor: 'var(--r-border)' }}
           >
@@ -1648,10 +1734,10 @@ export default function ReadingMode({
                 }}
               >
                 <span className="block text-xs" style={{ color: 'var(--r-muted)' }}>
-                  Surah Sebelumnya
+                  Bab Sebelumnya
                 </span>
                 <span className="block text-sm font-semibold">
-                  {prevSurah.number}. {prevSurah.englishName}
+                  {prevSurah.number}. {prevSurah.indonesianTranslation || prevSurah.englishNameTranslation}
                 </span>
               </button>
             ) : (
@@ -1670,35 +1756,29 @@ export default function ReadingMode({
                 }}
               >
                 <span className="block text-xs" style={{ color: 'var(--r-muted)' }}>
-                  Surah Berikutnya
+                  Bab Berikutnya
                 </span>
                 <span className="block text-sm font-semibold">
-                  {nextSurah.number}. {nextSurah.englishName}
+                  {nextSurah.number}. {nextSurah.indonesianTranslation || nextSurah.englishNameTranslation}
                 </span>
               </button>
             )}
           </nav>
         </article>
       </main>
-
-      {/* Honest source footer */}
-      <footer
-        className="border-t py-6 px-5 text-center text-xs"
-        style={{ borderColor: 'var(--r-border)', color: 'var(--r-muted)' }}
-      >
-        <p className="max-w-[68ch] mx-auto m-0">
-          {activeDataSource === 'kemenag'
-            ? 'Sumber terjemahan & tafsir: Kemenag RI (EQuran.id)'
-            : 'Sumber terjemahan: AlQuran.cloud (mode fallback). Tafsir dimuat dari EQuran.id (Kemenag RI).'}
-        </p>
-      </footer>
+          </div>
         </div>
 
         <ReadingChatDrawer
           open={chatOpen}
           onClose={() => setChatOpen(false)}
-          currentSurah={{ number: selectedSurah, name: displaySurah.namaLatin }}
+          currentSurah={{
+            number: selectedSurah,
+            name: displaySurah.namaLatin,
+            translation: displaySurah.arti,
+          }}
           onJumpToReference={handleJumpToReference}
+          desktopVisible={prefs.showChatSidebar}
         />
       </div>
     </div>

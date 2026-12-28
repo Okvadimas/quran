@@ -175,10 +175,50 @@
   padding: 1px 4px;
 }
 
+/* Desktop vertical edge pull-tabs (slim elongated tag-style open/close handles) */
+.reading-shell .reading-edge-tab {
+  position: absolute;
+  top: 52px;
+  z-index: 30;
+  width: 22px;
+  min-height: 88px;
+  padding: 14px 0;
+  line-height: 1;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  background-color: var(--r-accent-soft);
+  border: 1px solid var(--r-accent);
+  color: var(--r-accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.reading-shell .reading-edge-tab:hover {
+  background-color: var(--r-accent);
+  color: var(--r-accent-fg);
+}
+
+.reading-shell .reading-edge-tab-left {
+  left: 0;
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+}
+
+.reading-shell .reading-edge-tab-right {
+  right: 0;
+  border-right: 0;
+  border-radius: 6px 0 0 6px;
+}
+
+.reading-shell .reading-edge-tab-flip {
+  transform: rotate(180deg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reading-shell,
   .reading-reveal,
   .reading-shell .reading-verse-action,
+  .reading-shell .reading-edge-tab,
   .reading-progress-fill {
     transition: none !important;
     animation: none !important;

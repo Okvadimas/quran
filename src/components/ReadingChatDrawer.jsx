@@ -3,17 +3,12 @@ import { askQuranAssistant } from '../services/quranChatService';
 
 const MAX_QUESTION_LENGTH = 500;
 
-const STARTER_PROMPTS = [
-  'Buah apa yang dimakan Nabi Adam menurut Al-Qur\'an?',
-  'Apa saja ciri orang mukmin yang beruntung di Surah Al-Mu\'minun?',
-  'Ayat apa yang membahas tentang sabar saat menghadapi ujian?',
-];
-
 export default function ReadingChatDrawer({
   open,
   onClose,
   currentSurah,
   onJumpToReference,
+  desktopVisible = true,
 }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -82,7 +77,9 @@ export default function ReadingChatDrawer({
       const result = await askQuranAssistant({
         question,
         history: isRetry ? historyForApi.slice(0, -1) : historyForApi,
-        currentSurah,
+        currentSurah: currentSurah
+          ? { number: currentSurah.number, name: currentSurah.name }
+          : null,
         onDelta: (chunkText) => {
           setMessages((prev) =>
             prev.map((m) =>
@@ -125,11 +122,23 @@ export default function ReadingChatDrawer({
     inputRef.current?.focus();
   };
 
+  const contextLabel = currentSurah?.number
+    ? `Konteks: Bab ${currentSurah.number}${
+        currentSurah.translation || currentSurah.name
+          ? ` · ${currentSurah.translation || currentSurah.name}`
+          : ''
+      }`
+    : '';
+
   return (
     <div
       className={`${
         open ? 'fixed inset-0 z-50 flex justify-end' : 'hidden'
-      } lg:static lg:inset-auto lg:z-auto lg:flex lg:w-[350px] xl:w-[420px] 2xl:w-[460px] lg:shrink-0 lg:h-full`}
+      } ${
+        desktopVisible
+          ? 'lg:static lg:inset-auto lg:z-auto lg:flex lg:w-[350px] xl:w-[420px] 2xl:w-[460px] lg:shrink-0 lg:h-full'
+          : 'lg:hidden'
+      }`}
     >
       {open && (
         <div
@@ -141,7 +150,7 @@ export default function ReadingChatDrawer({
       )}
       <aside
         role="complementary"
-        aria-label="Panel Tanya Al-Qur'an"
+        aria-label="Panel Asisten"
         className="reading-reveal relative z-10 w-[92vw] max-w-md h-full lg:w-full lg:max-w-none border-l flex flex-col font-jakarta"
         style={{
           backgroundColor: 'var(--r-surface-elevated)',
@@ -157,11 +166,11 @@ export default function ReadingChatDrawer({
         >
           <div className="min-w-0">
             <h2 id="reading-chat-title" className="text-base font-semibold m-0 truncate">
-              Tanya Al-Qur&apos;an
+              Asisten
             </h2>
-            {currentSurah?.number && currentSurah?.name && (
+            {contextLabel && (
               <p className="text-xs m-0 truncate" style={{ color: 'var(--r-muted)' }}>
-                Konteks: QS. {currentSurah.number}. {currentSurah.name}
+                {contextLabel}
               </p>
             )}
           </div>
@@ -179,7 +188,7 @@ export default function ReadingChatDrawer({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Tutup panel tanya Al-Qur'an"
+              aria-label="Tutup panel asisten"
               className="lg:hidden min-h-[38px] px-2.5 rounded-lg text-sm font-medium hover:opacity-80"
               style={{ color: 'var(--r-muted)' }}
             >
@@ -191,31 +200,10 @@ export default function ReadingChatDrawer({
         {/* Message List */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
           {messages.length === 0 ? (
-            <div className="space-y-4 py-2">
+            <div className="py-2">
               <p className="text-sm leading-relaxed m-0" style={{ color: 'var(--r-muted)' }}>
-                Tanyakan makna ayat, kisah nabi, atau topik tertentu dalam Al-Qur&apos;an. Jawaban akan disertai rujukan surah dan ayat yang bisa langsung dibuka.
+                Tulis pertanyaan terkait bacaan ini untuk mendapatkan penjelasan dan rujukan bab serta bait yang relevan.
               </p>
-              <div className="space-y-2 mt-4">
-                <p className="text-xs font-semibold m-0 mb-2" style={{ color: 'var(--r-muted)' }}>
-                  Contoh pertanyaan
-                </p>
-                {STARTER_PROMPTS.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    disabled={sending}
-                    onClick={() => submitQuestion(prompt)}
-                    className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border text-left text-sm transition-colors hover:opacity-90"
-                    style={{
-                      backgroundColor: 'var(--r-surface)',
-                      borderColor: 'var(--r-border)',
-                      color: 'var(--r-text)',
-                    }}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
             </div>
           ) : (
             messages.map((msg) => {
@@ -277,7 +265,7 @@ export default function ReadingChatDrawer({
                             className="block text-xs font-semibold"
                             style={{ color: 'var(--r-accent)' }}
                           >
-                            Buka QS. {ref.surahName}: {ref.ayah}
+                            Buka Bab {ref.surah} · Bait {ref.ayah}
                           </span>
                           {ref.note && (
                             <span
@@ -336,7 +324,7 @@ export default function ReadingChatDrawer({
         >
           <form onSubmit={handleFormSubmit} autoComplete="off" className="flex items-center gap-2">
             <label htmlFor="reading-chat-input" className="sr-only">
-              Tulis pertanyaan tentang Al-Qur&apos;an
+              Tulis pertanyaan terkait bacaan
             </label>
             <input
               ref={inputRef}
