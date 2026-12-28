@@ -5,10 +5,29 @@ import StyleControls from './components/StyleControls';
 import VersePreview from './components/VersePreview';
 import ExportToolbar from './components/ExportToolbar';
 import VerseChunker from './components/VerseChunker';
+import ReadingMode from './components/ReadingMode';
 import { SURAHS } from './data/surahs';
 import { sanitizeKemenagText } from './utils/textHelper';
 
 export default function App() {
+  // Active app view: 'studio' | 'reading'
+  const [appView, setAppView] = useState(() => {
+    try {
+      const saved = localStorage.getItem('quran_app_view');
+      return saved === 'reading' ? 'reading' : 'studio';
+    } catch {
+      return 'studio';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('quran_app_view', appView);
+    } catch {
+      // ignore storage errors
+    }
+  }, [appView]);
+
   // Surah & Verse state (Defaults to Surah 23: Al-Mu'minun, Verse 1)
   const [selectedSurah, setSelectedSurah] = useState(23);
   const [selectedAyah, setSelectedAyah] = useState(1);
@@ -77,9 +96,11 @@ export default function App() {
 
   // Surah data & verses
   const [surahVerses, setSurahVerses] = useState([]);
+  const [surahMeta, setSurahMeta] = useState(null);
   const [activeDataSource, setActiveDataSource] = useState('kemenag'); // 'kemenag' | 'fallback'
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [retryCounter, setRetryCounter] = useState(0);
 
   // Cache
   const cacheRef = useRef({});
@@ -95,9 +116,11 @@ export default function App() {
       const cached = cacheRef.current[selectedSurah];
       if (Array.isArray(cached)) {
         setSurahVerses(cached);
+        setSurahMeta(null);
         setActiveDataSource('kemenag');
       } else {
         setSurahVerses(cached.verses || []);
+        setSurahMeta(cached.meta || null);
         setActiveDataSource(cached.source || 'kemenag');
       }
       return;
@@ -116,11 +139,24 @@ export default function App() {
         ]);
 
         let combined = [];
+        let metaUsed = null;
         let sourceUsed = 'kemenag';
 
         if (equranRes.status === 'fulfilled' && equranRes.value.ok) {
           const json = await equranRes.value.json();
           if (json.code === 200 && Array.isArray(json.data?.ayat)) {
+            metaUsed = {
+              namaLatin: json.data.namaLatin || '',
+              arti: json.data.arti || '',
+              tempatTurun: json.data.tempatTurun || '',
+              jumlahAyat: json.data.jumlahAyat || json.data.ayat.length,
+              deskripsi: sanitizeKemenagText(
+                (json.data.deskripsi || '')
+                  .replace(/<br\s*\/?>/gi, '\n')
+                  .replace(/<[^>]+>/g, '')
+              ),
+            };
+
             let englishAyahs = [];
             if (enRes.status === 'fulfilled' && enRes.value.ok) {
               try {
@@ -134,6 +170,8 @@ export default function App() {
                         .replace(/<[^>]+>/g, '')
                         .replace(/\s+/g, ' ')
                         .trim(),
+                      rukuNumber: v.ruku_number ?? null,
+                      pageNumber: v.page_number ?? null,
                     };
                   });
                 }
@@ -163,6 +201,8 @@ export default function App() {
               indonesianText: sanitizeKemenagText(item.teksIndonesia),
               englishText: englishAyahs[idx]?.text || '',
               latinText: sanitizeKemenagText(item.teksLatin),
+              rukuNumber: englishAyahs[idx]?.rukuNumber ?? null,
+              pageNumber: englishAyahs[idx]?.pageNumber ?? null,
               audio: item.audio || {},
             }));
 
@@ -202,8 +242,9 @@ export default function App() {
 
         if (combined.length > 0) {
           if (isMounted) {
-            cacheRef.current[selectedSurah] = { verses: combined, source: sourceUsed };
+            cacheRef.current[selectedSurah] = { verses: combined, meta: metaUsed, source: sourceUsed };
             setSurahVerses(combined);
+            setSurahMeta(metaUsed);
             setActiveDataSource(sourceUsed);
           }
         } else {
@@ -226,7 +267,12 @@ export default function App() {
     return () => {
       isMounted = false;
     };
-  }, [selectedSurah]);
+  }, [selectedSurah, retryCounter]);
+
+  const handleRetryFetch = () => {
+    delete cacheRef.current[selectedSurah];
+    setRetryCounter((prev) => prev + 1);
+  };
 
   // Adjust bounds when surah changes
   useEffect(() => {
@@ -341,9 +387,25 @@ export default function App() {
     setSelectedAyah(randomAyahNum);
   };
 
+  if (appView === 'reading') {
+    return (
+      <ReadingMode
+        selectedSurah={selectedSurah}
+        setSelectedSurah={setSelectedSurah}
+        surahVerses={surahVerses}
+        surahMeta={surahMeta}
+        activeDataSource={activeDataSource}
+        loading={loading}
+        error={error}
+        onRetryFetch={handleRetryFetch}
+        onSwitchToStudio={() => setAppView('studio')}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col selection:bg-emerald-500/20 selection:text-emerald-900">
-      <Navbar dataSource={activeDataSource} />
+      <Navbar dataSource={activeDataSource} appView={appView} onChangeView={setAppView} />
 
       {/* Full width container without max-w-7xl constraint */}
       <main className="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
@@ -528,6 +590,7 @@ export default function App() {
                 showArabic={showArabic}
                 showTranslation={showTranslation}
                 showTransliteration={showTransliteration}
+                customVerseTranslation={customVerseTranslation}
                 latinFontSize={latinFontSize}
                 translationLang={translationLang}
                 translationFontSize={translationFontSize}

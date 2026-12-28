@@ -72,3 +72,115 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.4);
 }
+
+/* Reading Mode scoped paper themes (WCAG AA contrast >= 4.5:1) */
+.reading-shell[data-reading-theme='warm'] {
+  --r-bg: #faf7f0;
+  --r-surface: #f3eee3;
+  --r-surface-elevated: #fffdf8;
+  --r-border: #e2dacb;
+  --r-text: #292524;
+  --r-muted: #5f584f;
+  --r-accent: #1b5e4a;
+  --r-accent-soft: #e6efea;
+  --r-accent-fg: #faf7f0;
+  --r-highlight: #efe8d8;
+  --r-shadow: 0 12px 32px rgba(41, 37, 36, 0.12);
+}
+
+.reading-shell[data-reading-theme='light'] {
+  --r-bg: #f8fafc;
+  --r-surface: #f1f5f9;
+  --r-surface-elevated: #ffffff;
+  --r-border: #e2e8f0;
+  --r-text: #1e293b;
+  --r-muted: #475569;
+  --r-accent: #047857;
+  --r-accent-soft: #ecfdf5;
+  --r-accent-fg: #ffffff;
+  --r-highlight: #e8f3ee;
+  --r-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+}
+
+.reading-shell[data-reading-theme='dark'] {
+  --r-bg: #141615;
+  --r-surface: #1d201e;
+  --r-surface-elevated: #222623;
+  --r-border: #2f3531;
+  --r-text: #e2e0d8;
+  --r-muted: #a1a69f;
+  --r-accent: #52b788;
+  --r-accent-soft: #1f3228;
+  --r-accent-fg: #0d1f17;
+  --r-highlight: #1e2a23;
+  --r-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.reading-shell {
+  min-height: 100vh;
+  background-color: var(--r-bg);
+  color: var(--r-text);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.reading-shell button:not(:disabled),
+.reading-shell a[href],
+.reading-shell [role='switch'] {
+  cursor: pointer;
+}
+
+.reading-shell button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.reading-shell button:focus-visible,
+.reading-shell input:focus-visible,
+.reading-shell [role='switch']:focus-visible {
+  outline: 2px solid var(--r-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .reading-shell .reading-verse-action {
+    opacity: 0.72;
+    transition: opacity 150ms ease, color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+
+  .reading-shell .reading-verse-item:hover .reading-verse-action,
+  .reading-shell .reading-verse-item:focus-within .reading-verse-action,
+  .reading-shell .reading-verse-action[aria-expanded='true'] {
+    opacity: 1;
+  }
+}
+
+.reading-reveal {
+  animation: readingReveal 180ms ease-out;
+}
+
+@keyframes readingReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reading-prose-active {
+  background-color: var(--r-highlight);
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-shell,
+  .reading-reveal,
+  .reading-shell .reading-verse-action,
+  .reading-progress-fill {
+    transition: none !important;
+    animation: none !important;
+  }
+}
