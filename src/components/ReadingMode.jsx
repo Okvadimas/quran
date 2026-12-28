@@ -1043,6 +1043,7 @@ export default function ReadingMode({
                 ref={drawerSearchInputRef}
                 id="reading-surah-search"
                 type="search"
+                autoComplete="off"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari surah atau nomor..."

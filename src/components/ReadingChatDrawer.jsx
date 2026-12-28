@@ -334,7 +334,7 @@ export default function ReadingChatDrawer({
           className="px-4 py-3 border-t shrink-0 space-y-2"
           style={{ borderColor: 'var(--r-border)', backgroundColor: 'var(--r-bg)' }}
         >
-          <form onSubmit={handleFormSubmit} className="flex items-center gap-2">
+          <form onSubmit={handleFormSubmit} autoComplete="off" className="flex items-center gap-2">
             <label htmlFor="reading-chat-input" className="sr-only">
               Tulis pertanyaan tentang Al-Qur&apos;an
             </label>
@@ -342,6 +342,7 @@ export default function ReadingChatDrawer({
               ref={inputRef}
               id="reading-chat-input"
               type="text"
+              autoComplete="off"
               maxLength={MAX_QUESTION_LENGTH}
               value={input}
               onChange={(e) => setInput(e.target.value)}
