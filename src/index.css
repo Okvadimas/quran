@@ -85,6 +85,9 @@
   --r-accent-soft: #e6efea;
   --r-accent-fg: #faf7f0;
   --r-highlight: #efe8d8;
+  --r-danger: #991b1b;
+  --r-danger-bg: #fef2f2;
+  --r-danger-border: #fecaca;
   --r-shadow: 0 12px 32px rgba(41, 37, 36, 0.12);
 }
 
@@ -99,6 +102,9 @@
   --r-accent-soft: #ecfdf5;
   --r-accent-fg: #ffffff;
   --r-highlight: #e8f3ee;
+  --r-danger: #b91c1c;
+  --r-danger-bg: #fef2f2;
+  --r-danger-border: #fecaca;
   --r-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
 }
 
@@ -113,6 +119,9 @@
   --r-accent-soft: #1f3228;
   --r-accent-fg: #0d1f17;
   --r-highlight: #1e2a23;
+  --r-danger: #fca5a5;
+  --r-danger-bg: #2f1b1b;
+  --r-danger-border: #7f1d1d;
   --r-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
 }
 

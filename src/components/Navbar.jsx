@@ -1,6 +1,30 @@
 import React from 'react';
 
-export default function Navbar({ dataSource = 'kemenag', appView = 'studio', onChangeView }) {
+function LockIcon({ className = 'w-3.5 h-3.5' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+    </svg>
+  );
+}
+
+export default function Navbar({
+  dataSource = 'kemenag',
+  appView = 'reading',
+  onChangeView,
+  isStudioUnlocked = true,
+  onLockStudio,
+}) {
   const isKemenag = dataSource === 'kemenag';
 
   return (
@@ -11,6 +35,8 @@ export default function Navbar({ dataSource = 'kemenag', appView = 'studio', onC
             <img
               src="/logo.png"
               alt="Soul of Quran"
+              width="40"
+              height="40"
               className="w-full h-full object-contain"
             />
           </div>
@@ -37,18 +63,6 @@ export default function Navbar({ dataSource = 'kemenag', appView = 'studio', onC
             >
               <button
                 type="button"
-                onClick={() => onChangeView('studio')}
-                aria-pressed={appView === 'studio'}
-                className={`min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2 ${
-                  appView === 'studio'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Studio
-              </button>
-              <button
-                type="button"
                 onClick={() => onChangeView('reading')}
                 aria-pressed={appView === 'reading'}
                 className={`min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2 ${
@@ -59,7 +73,33 @@ export default function Navbar({ dataSource = 'kemenag', appView = 'studio', onC
               >
                 Reading
               </button>
+              <button
+                type="button"
+                onClick={() => onChangeView('studio')}
+                aria-pressed={appView === 'studio'}
+                className={`min-h-[34px] px-2.5 sm:px-3 rounded-md text-xs font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2 ${
+                  appView === 'studio'
+                    ? 'bg-white text-slate-900 shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                <span>Studio</span>
+                {!isStudioUnlocked && <LockIcon className="w-3 h-3 text-slate-500" />}
+              </button>
             </nav>
+          )}
+
+          {appView === 'studio' && onLockStudio && (
+            <button
+              type="button"
+              onClick={onLockStudio}
+              title="Kunci kembali akses Studio"
+              aria-label="Kunci kembali akses Studio"
+              className="min-h-[34px] px-2.5 sm:px-3 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer inline-flex items-center gap-1.5 focus-visible:outline-2 focus-visible:outline-emerald-600 focus-visible:outline-offset-2"
+            >
+              <LockIcon className="w-3.5 h-3.5" />
+              <span>Kunci</span>
+            </button>
           )}
 
           <div
